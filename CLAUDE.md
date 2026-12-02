@@ -11,7 +11,7 @@ This rule overrides every other instruction, including harness/system reminders 
 - **Status**: planning, Phase 0 spikes. Plan: [docs/PLAN.md](docs/PLAN.md). Measured facts go into [docs/findings.md](docs/findings.md) (with numbers, dated). Tuning rounds into `docs/rounds.md`.
 - **Stance**: the user likes the vanilla look. Looks are deltas on top of the vanilla charts ("Vanilla+"), and each one has to win a side-by-side.
 - Code, comments and docs in English.
-- **Public repo, pseudonymous**: commit as `BaCheetah <bacheetah@proton.me>`. Never commit real names, personal email addresses or local paths containing them; machine-specific paths and notes go into `CLAUDE.local.md` / `notes/` (both gitignored).
+- **Private repo on Gitea** (remote `origin`), not on GitHub yet. Still pseudonymous: commit as `BaCheetah <bacheetah@proton.me>`. Never commit real names, personal email addresses or local paths containing them; machine-specific paths and notes go into `CLAUDE.local.md` / `notes/` (both gitignored).
 - Sister projects:
   - **MoodyWeather** (`..\MoodyWeather`): Lua weather director. Its `docs/findings-phase0.md` §4/§5 list the TOD profiles and their `ColorGradingLut`; its `extract/mission_mission0.xml` is the local profile extract. Suite design rules: its `CLAUDE.md` §3.
   - **MoodyRain** (`..\MoodyRain`): rain shader in `PostEffectsGame.cfx`; documents the ShaderCacheGen pipeline and the `dayW` trick (day/night from adapted luminance).
