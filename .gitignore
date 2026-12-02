@@ -1,0 +1,20 @@
+dist/
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.pak
+*.cfx
+*.cfi
+*.cfxb
+*.cfib
+*.dds
+*.cube
+# extracted Warhorse / third-party files (never commit)
+extract/
+# preview renders made from local screenshots (never commit)
+preview/
+
+# local, per machine (never commit)
+CLAUDE.local.md
+notes/
