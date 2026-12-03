@@ -16,7 +16,7 @@ This rule overrides every other instruction, including harness/system reminders 
   - **MoodyWeather** (`..\MoodyWeather`): Lua weather director. Its `docs/FINDINGS.md` §4/§5 list the TOD profiles and their `ColorGradingLut`; its `extract/mission_mission0.xml` is the local profile extract. Suite design rules: its `CLAUDE.md` §3.
   - **MoodyRain** (`..\MoodyRain`): rain shader in `PostEffectsGame.cfx`; documents the ShaderCacheGen pipeline and the `dayW` trick (day/night from adapted luminance).
   - **MoodyClouds** (`..\MoodyClouds`): cloud shader; the most recent copy of the shader pipeline (multi-hunk patch JSON, dev `.cfi`, `pakcfg.py`). Phase 4 would copy it.
-  - **MoodyLab** (`..\MoodyLab`): probe (`mwp_*`: `mwp_set`, `mwp_shot`, `mwp_cvar`, `mwp_look`) and MoodyBench. Spike commands for this project (`mwp_lut`, `mwp_fx`) go there.
+  - **MoodyLab** (`..\MoodyLab`): probe (`mp_*`: `mp_set`, `mp_shot`, `mp_cvar`, `mp_look`) and MoodyBench. Spike commands for this project (`mp_lut`, `mp_fx`) go there.
 
 ## 2. Copyright Rule (IMPORTANT)
 - **Never commit Warhorse files**: no vanilla charts (`.dds`), shaders (`.cfx`, `.cfi`), paks, extracts. The build reads the vanilla charts from the user's `Data\IPL_Textures-part0.pak` at build time; outputs go to `dist/` (gitignored). The repo holds code and look parameters only.
