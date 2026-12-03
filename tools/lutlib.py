@@ -1,6 +1,6 @@
 """MoodyLUT: read and write KCD2 colour charts (16^3 LUTs as 256x16 BGRA DDS).
 
-Format (measured, docs/findings.md §2): 128-byte DDS header + 256 x 16 px,
+Format (measured, docs/FINDINGS.md §2): 128-byte DDS header + 256 x 16 px,
 uncompressed 32-bit BGRA, no mips. Pixel (x, y) with x = r + 16 * b, y = g holds
 the output colour for the input (r, g, b) * 17.
 
@@ -45,7 +45,7 @@ def decode_dds(data: bytes) -> np.ndarray:
 
 
 def _dds_header(avg_brightness: float = 0.5) -> bytes:
-    # Mirrors the vanilla charts' header field by field (docs/findings.md §2):
+    # Mirrors the vanilla charts' header field by field (docs/FINDINGS.md §2):
     # flags CAPS|HEIGHT|WIDTH|PIXELFORMAT, no pitch; CryEngine metadata in
     # reserved1 (flag 0x200000, average brightness, colour min 0 / max 1) and
     # the 'CRYF' tag in reserved2; pixel format flag RGB (0x40), BGRA masks.

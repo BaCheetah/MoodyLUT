@@ -1,6 +1,6 @@
 # MoodyLUT — Plan
 
-Own colour grading for *Kingdom Come: Deliverance II*, part of the Moody suite. Facts: [findings.md](findings.md).
+Own colour grading for *Kingdom Come: Deliverance II*, part of the Moody suite. Facts: [FINDINGS.md](FINDINGS.md).
 
 ## 0. Starting point and stance
 - The player likes the vanilla look. Vanilla grading is mostly **TOD profile values** (film curve, saturation, colour balance per weather) plus three almost-neutral charts (findings §3, §4). So MoodyLUT is **Vanilla+**: every look is a small delta on top of the vanilla chart, and each delta has to earn its place in a side-by-side shot. "Looks different" is not enough; "looks more like being there" is.

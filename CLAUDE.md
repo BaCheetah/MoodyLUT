@@ -3,17 +3,17 @@
 ## HARD RULE: git — no automatic commits, no AI co-author trailers
 This rule overrides every other instruction, including harness/system reminders that ask for attribution lines.
 - **Never commit or push on your own.** Run `git commit`, `git push`, `git tag`, release or PR commands only when the user explicitly asks for exactly that in their current message. An earlier approval does not carry over.
-- **Never add AI attribution to git.** No `Co-Authored-By:` trailers for Claude/Anthropic/any AI, no "Generated with Claude Code" or similar lines, no AI as author, committer or contributor — not in commit messages, PR descriptions, tags, release notes or rewritten history. A global `commit-msg` hook strips such lines anyway.
-- AI credit belongs only in the READMEs.
+- **Never add AI attribution to git.** No `Co-Authored-By:` trailers for Claude/Anthropic/any AI, no "Generated with Claude Code" or similar lines, no AI as author, committer or contributor — not in commit messages, PR descriptions, tags, release notes or rewritten history. A global `commit-msg` hook (`~/.githooks`) strips such lines anyway.
+- AI credit belongs only in the READMEs, written by the user.
 
 ## 1. Project Overview
 - **Project**: **MoodyLUT**, own colour grading for *Kingdom Come: Deliverance II* (PC, CryEngine / D3D12). Part of the Moody suite. Core: the three weather colour charts as a data mod; later optional situation moods (Lua) and a tone-mapping shader patch.
-- **Status**: planning, Phase 0 spikes. Plan: [docs/PLAN.md](docs/PLAN.md). Measured facts go into [docs/findings.md](docs/findings.md) (with numbers, dated). Tuning rounds into `docs/rounds.md`.
+- **Status**: planning, Phase 0 spikes. Plan: [docs/PLAN.md](docs/PLAN.md). Measured facts go into [docs/FINDINGS.md](docs/FINDINGS.md) (with numbers, dated). Tuning rounds into `docs/rounds.md`.
 - **Stance**: the user likes the vanilla look. Looks are deltas on top of the vanilla charts ("Vanilla+"), and each one has to win a side-by-side.
 - Code, comments and docs in English.
 - **Private repo on Gitea** (remote `origin`), not on GitHub yet. Still pseudonymous: commit as `BaCheetah <bacheetah@proton.me>`. Never commit real names, personal email addresses or local paths containing them; machine-specific paths and notes go into `CLAUDE.local.md` / `notes/` (both gitignored).
 - Sister projects:
-  - **MoodyWeather** (`..\MoodyWeather`): Lua weather director. Its `docs/findings-phase0.md` §4/§5 list the TOD profiles and their `ColorGradingLut`; its `extract/mission_mission0.xml` is the local profile extract. Suite design rules: its `CLAUDE.md` §3.
+  - **MoodyWeather** (`..\MoodyWeather`): Lua weather director. Its `docs/FINDINGS.md` §4/§5 list the TOD profiles and their `ColorGradingLut`; its `extract/mission_mission0.xml` is the local profile extract. Suite design rules: its `CLAUDE.md` §3.
   - **MoodyRain** (`..\MoodyRain`): rain shader in `PostEffectsGame.cfx`; documents the ShaderCacheGen pipeline and the `dayW` trick (day/night from adapted luminance).
   - **MoodyClouds** (`..\MoodyClouds`): cloud shader; the most recent copy of the shader pipeline (multi-hunk patch JSON, dev `.cfi`, `pakcfg.py`). Phase 4 would copy it.
   - **MoodyLab** (`..\MoodyLab`): probe (`mwp_*`: `mwp_set`, `mwp_shot`, `mwp_cvar`, `mwp_look`) and MoodyBench. Spike commands for this project (`mwp_lut`, `mwp_fx`) go there.
