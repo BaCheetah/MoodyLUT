@@ -72,10 +72,15 @@ def encode_dds(lut: np.ndarray) -> bytes:
     return out
 
 
+def read_vanilla_raw(game: str) -> dict[str, bytes]:
+    """All vanilla chart files (DDS bytes) from the game pak, keyed by name (lut_01, ...)."""
+    with zipfile.ZipFile(os.path.join(game, VANILLA_PAK)) as z:
+        return {n: z.read(chart_path(n)) for n in VANILLA_CHARTS}
+
+
 def read_vanilla(game: str) -> dict[str, np.ndarray]:
     """All vanilla charts from the game pak, keyed by name (lut_01, ...)."""
-    with zipfile.ZipFile(os.path.join(game, VANILLA_PAK)) as z:
-        return {n: decode_dds(z.read(chart_path(n))) for n in VANILLA_CHARTS}
+    return {n: decode_dds(raw) for n, raw in read_vanilla_raw(game).items()}
 
 
 def apply(lut: np.ndarray, rgb: np.ndarray) -> np.ndarray:

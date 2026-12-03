@@ -46,10 +46,12 @@ def main() -> None:
         return
     if not a.game:
         sys.exit("game folder missing: --game or KCD2_GAME")
-    for name, lut in lutlib.read_vanilla(a.game).items():
+    for name, raw in lutlib.read_vanilla_raw(a.game).items():
+        lut = lutlib.decode_dds(raw)
         describe(name, lut)
-        # Round trip check: our encoder must reproduce the vanilla bytes' values.
-        assert np.array_equal(lutlib.decode_dds(lutlib.encode_dds(lut)), lut), name
+        # Round trip check: our encoder must reproduce the vanilla file byte for byte (header included).
+        assert lutlib.encode_dds(lut) == raw, name + ": encode_dds does not reproduce the vanilla bytes"
+    print("\nround trip: all vanilla charts byte-exact")
 
 
 if __name__ == "__main__":
