@@ -50,3 +50,22 @@ Per profile (mostly flat over the day): film curve shoulder 0.5–1.5 (mostly 0.
 ## 6. Installed mods and conflicts ✅ (2026-12-02, this machine)
 - No installed mod pak (Mods folder or `Engine\`) contains a colour chart, `HDRPostProcess.cfx`, `imageLib.cfi` or `PostAA.cfx`. `pak.cfg` loads `engine\MoodyRain.pak` (`PostEffectsGame.cfx`) and `engine\MoodyClouds.pak` (`Clouds.cfx`): no overlap with the grading path.
 - Vanilla precompiled binaries for `hdrpostprocess@*` are in `Engine\ShaderCache.pak` / `ShadersBin.pak` (like `clouds@` for MoodyClouds): a shader patch would follow the MoodyClouds pipeline.
+
+## 7. Who uses `dream_lut` (spike S7) ✅ (2026-12-06, offline: all `.xml` / `.lua` in `Data\Scripts.pak` and the level paks, string scan of `WHGame.dll`)
+- `dream_lut_cch` is referenced only by the TOD profile **`q_dream`** (same entry in the profile tables of all three levels, `mission_mission0.xml`). No other profile, script, quest or cutscene names the chart.
+- No shipped quest or cutscene selects `q_dream` by name: the only script hit is the debug quest `Quests/Debug/Haste/weather.xml`. `WHGame.dll` holds the string `q_dream` once → the game code itself switches to it (dream sequences); which states (sleep, unconscious, drunk) is still open and needs an in-game check.
+- `q_M01_M02_dreamy_moonlight` (no chart, `ColorGradingLut="0"`) is selected by two prologue cutscenes (`cin_m0140t_prepadeni__lake_massacre`, `cin_m0210t_zachrana__fall_dream`).
+- The only scripts that touch colour-chart cvars are the dev combat scenarios (`Scripts/CommandExecutor/combat_scenario_1..6.xml`: `r_ColorGradingCharts = 0`).
+  → MoodyLUT leaves `q_dream` alone (suite rule: dream visuals win) and must back off while it is the active profile.
+
+## 8. Grading cvars in vanilla (spike S3, offline half) ✅ / ❓ (2026-12-06, MoodyBot `extract/introspect_cvars.tsv`, live dump of 2026-12-03 on this machine)
+- Vanilla values (no `user.cfg` entry for any of them): `r_ColorGrading 1`, `r_ColorGradingCharts 1`,
+  `r_ColorGradingChartsCache 4`, `r_ColorGradingFilters 1`, `r_ColorGradingLevels 1`,
+  `r_ColorGradingSelectiveColor 1` (all on). `r_ColorGrading` and `r_ColorGradingChartsCache` also exist in a second
+  spelling (`r_colorgrading`, `r_ColorgradingChartsCache`), same values. The dump's help texts are shifted by one
+  row, so it does not say what each one gates.
+- In the shader only the chart is switchable: `TexColorChart2D` runs under `%_RT_SAMPLE1` (§1, step 5);
+  saturation, colour balance and the film curve (steps 2-3) have no flag and always run. So `r_ColorGrading 0` /
+  `r_ColorGradingCharts 0` can at most drop the chart (and with it the engine's merged filters / levels / selective
+  colour, which `CombineColorGradingWithColorChart` bakes into the same chart); the TOD saturation and film curve
+  stay. Still open (in game): screenshots with each cvar 0 to see which ones change the picture.

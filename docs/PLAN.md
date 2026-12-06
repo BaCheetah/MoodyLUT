@@ -26,11 +26,11 @@ Done with a small probe extension in MoodyLab (`mwp_lut …`, `mwp_fx …`), log
 |---|---|---|---|
 | S1 | Does `r_ColorGradingChartImage` switch the chart live from mod Lua (no devmode)? Path format (`Textures/colorcharts/x_cch.dds` from a Mods pak)? Does it fade, persist over weather blends, saves, cutscenes, dream? Does it *replace* or *stack on* the weather chart? | Ship 6 test charts (identity, greyscale, strong red, …) in one pak; switch via console | L2, and **10+ looks per restart** for tuning |
 | S2 | Do `ColorGrading_Saturation`, `_PhotoFilterColor`, `_minInput…` (+`_Offset`) or `Global_User_*` change the picture? Do they stick, or does TOD reset them every frame? | `GetPostProcessFxParam` read-back each second while setting once | L3 (no-restart tuning, smooth fades) |
-| S3 | `r_ColorGradingCharts`, `_Filters`, `_Levels`, `_SelectiveColor` values in vanilla; what does `r_ColorGrading 0` disable? | read, toggle, screenshot | understanding / A-B against "no grading" |
+| S3 | `r_ColorGradingCharts`, `_Filters`, `_Levels`, `_SelectiveColor` values in vanilla; what does `r_ColorGrading 0` disable? | read, toggle, screenshot | understanding / A-B against "no grading" (2026-12-06: vanilla values all 1, shader gates only the chart: FINDINGS §8; toggle shots still open) |
 | S4 | Charts during a weather blend: merged smoothly (L1 changes fade with the weather)? | `mwp_set` lut_01 profile → lut_03 profile with blend 600 | L1 quality |
 | S5 | Banding: a strong S-curve chart on sky gradients and fog, SDR and HDR | test chart, screenshots | how far curves may go; whether L4 dither is needed |
 | S6 | HDR output: same chart in SDR vs HDR on the player's display | by eye | tune in SDR, check in HDR |
-| S7 | Does anything except `dream` use `dream_lut` (flashbacks, drunk, unconscious)? | grep tables / scripts in `extract/` | leave it alone, or match it |
+| S7 | Does anything except `dream` use `dream_lut` (flashbacks, drunk, unconscious)? | grep tables / scripts in `extract/` | leave it alone, or match it. ✅ 2026-12-06 (FINDINGS §7): only profile `q_dream`, selected by the game code; which states use it is open |
 
 ## 3. Phases
 
