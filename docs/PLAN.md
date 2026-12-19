@@ -72,3 +72,17 @@ Decide after Phase 2: only if the charts hit a wall the player can see.
 - Quality settings (sharpening, AA, DLSS), menu gamma / brightness, photo mode.
 - Third-party LUTs or values (ERVWHDO and others): never used, not even as a start point.
 - ReShade-style effects (SSAO, DoF, bloom rework): not grading.
+
+## 5. Direction since 2026-12-19: subtle, realistic, made for HDR OLED
+- Goal (user): an unobtrusive, realistic picture, tuned for OLED and HDR displays.
+- Split of work (FINDINGS §10): **chart = colour**, **HDR tone-curve cvars = brightness and shadow depth**. The chart ideas of §2
+  that rely on darkening only work on SDR.
+- First target: night and dusk colour (FINDINGS §11). By day only small steps.
+- Dev build 0.1.0 (`tools/build_mod.py`): **`photo` is the look** (user decision 2026-12-19, FINDINGS §13-§16), in the three
+  weather charts and set by the script after a load (FINDINGS §17: the game has a state without any chart). `vanilla`, `fix`, `photo_green`, `photo_calm` only for comparing.
+  Keys `tools/looks.ahk`: F6 next, F7 photo <-> last other look, F8 shadow depth. Console: `ml`, `ml_off`.
+- Reference photos stay local (`tools/refs.py`, `notes/refs/`): the user marks what they like, `stats` turns that into targets.
+  Photos are exposed and processed by a camera: they give colour relations, not nits.
+- Open, in this order: a real fast travel with the final build, dusk, `ShadowWH` by eye, fog days without a
+  chart, an SDR variant without the HDR fix (needed before a release).
+- Shader patch (Phase 4) only if the chart is too coarse below 0.2 nits: there the decode could be fixed exactly.

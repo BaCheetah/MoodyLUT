@@ -8,7 +8,7 @@ This rule overrides every other instruction, including harness/system reminders 
 
 ## 1. Project Overview
 - **Project**: **MoodyLUT**, own colour grading for *Kingdom Come: Deliverance II* (PC, CryEngine / D3D12). Part of the Moody suite. Core: the three weather colour charts as a data mod; later optional situation moods (Lua) and a tone-mapping shader patch.
-- **Status**: planning, Phase 0 spikes. Plan: [docs/PLAN.md](docs/PLAN.md). Measured facts go into [docs/FINDINGS.md](docs/FINDINGS.md) (with numbers, dated). Tuning rounds into `docs/rounds.md`.
+- **Status**: dev build 0.1.0: the look `photo` (user decision) is built into the weather charts, others switchable live for comparing (findings §14-§16). Plan: [docs/PLAN.md](docs/PLAN.md). Measured facts go into [docs/FINDINGS.md](docs/FINDINGS.md) (with numbers, dated). Tuning rounds into `docs/rounds.md`.
 - **Stance**: the user likes the vanilla look. Looks are deltas on top of the vanilla charts ("Vanilla+"), and each one has to win a side-by-side.
 - Code, comments and docs in English.
 - **Private repo on Gitea** (remote `origin`), not on GitHub yet. Still pseudonymous: commit as `BaCheetah <bacheetah@proton.me>`. Never commit real names, personal email addresses or local paths containing them; machine-specific paths and notes go into `CLAUDE.local.md` / `notes/` (both gitignored).
@@ -33,8 +33,12 @@ This rule overrides every other instruction, including harness/system reminders 
 ## 4. Tools
 - `<game>` = KCD2 game folder; tools take `--game` or the environment variable `KCD2_GAME`. Python 3.10+ with numpy; ffmpeg for previews. Local paths in `CLAUDE.local.md`.
 - `python -I tools/inspect_luts.py [--game <game>] [chart.dds ...]`: tone curve, tint and saturation of charts in numbers (vanilla when no files are given; also asserts the byte-exact round trip).
-- Planned (PLAN Phase 1): `tools/make_lut.py` (looks in `src/looks/*.json` → charts), `tools/preview.py` (ops on reference screenshots via ffmpeg `lut3d`, into `preview/`), `tools/build_mod.py` (pak + install, refuses while `KingdomCome.exe` runs).
-- Screenshots: `Saved Games\kingdomcome2\screenshots\`, 2560×1440, taken with **HDR output off** (HDR clips highlights in screenshots); downscale with ffmpeg (`-vf scale=800:-1`) before reading.
+- `python -I tools/hdr_chain.py`: numeric model of the final colour chain, SDR and HDR output (findings §10).
+- `python -I tools/make_lut.py`: looks (`src/looks.json`, fields in the docstring) → charts; prints their modelled effect.
+- `python -I tools/preview.py <frame.avif|clip.mp4> ...`: looks on HDR frames of the game → `preview/sheet.png` + numbers.
+- `python -I tools/build_mod.py [--no-install] [--uninstall]`: dev mod (`src/mod/`), refuses while the game runs. `tools/looks.ahk`: F6 / F7 / F8 in game.
+- `python -I tools/refs.py fetch | page | stats [picks.json]`: local reference photos (`notes/refs/`, never committed).
+- HDR frames: MoodyLab F10 (`tools/snap.py`, 10-bit AVIF). Screenshots only through OBS (suite rule).
 
 ## 5. Versions & Releases
 - **Last Released Version / Tag**: none yet.
