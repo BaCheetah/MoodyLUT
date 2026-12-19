@@ -3,7 +3,7 @@
   <info>
     <name>MoodyLUT</name>
     <modid>moodylut</modid>
-    <description>Dev build: colour looks for HDR displays, switched live. Starts with the vanilla picture.</description>
+    <description>Dev build: a calm, realistic colour look with deep nights. For OLED displays with HDR only.</description>
     <author>BaCheetah</author>
     <version>0.1.0</version>
     <created_on>2026-12-19</created_on>

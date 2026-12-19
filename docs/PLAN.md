@@ -79,10 +79,12 @@ Decide after Phase 2: only if the charts hit a wall the player can see.
   that rely on darkening only work on SDR.
 - First target: night and dusk colour (FINDINGS §11). By day only small steps.
 - Dev build 0.1.0 (`tools/build_mod.py`): **`photo` is the look** (user decision 2026-12-19, FINDINGS §13-§16), in the three
-  weather charts and set by the script after a load (FINDINGS §17: the game has a state without any chart). `vanilla`, `fix`, `photo_green`, `photo_calm` only for comparing.
-  Keys `tools/looks.ahk`: F6 next, F7 photo <-> last other look, F8 shadow depth. Console: `ml`, `ml_off`.
+  weather charts and set by the script after a load (FINDINGS §17: the game has a state without any chart). `vanilla`, `fix`, `photo_v2`, `photo_v1` only for comparing.
+  Keys `tools/looks.ahk`: F6 next, F7 photo <-> last other look, F8 shadow depth, Shift+F8 lights kept or not. Console: `ml`, `ml_off`.
 - Reference photos stay local (`tools/refs.py`, `notes/refs/`): the user marks what they like, `stats` turns that into targets.
   Photos are exposed and processed by a camera: they give colour relations, not nits.
-- Open, in this order: a real fast travel with the final build, dusk, `ShadowWH` by eye, fog days without a
-  chart, an SDR variant without the HDR fix (needed before a release).
+- Open, in this order: the light-preserving shadow curve in game (FINDINGS §22), also with the night vision potion and by day, looks per weather (user wish, FINDINGS §20), test on an IPS
+  display in HDR and SDR (user: "the next days"), fog days without a chart.
+- **Before a release:** large warnings "OLED with HDR only" (README has one; also Nexus page and `README.txt`), and a decision after the IPS
+  test: a milder depth for other displays, an SDR variant without the HDR fix, or no support for them.
 - Shader patch (Phase 4) only if the chart is too coarse below 0.2 nits: there the decode could be fixed exactly.

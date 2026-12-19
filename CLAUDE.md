@@ -36,8 +36,9 @@ This rule overrides every other instruction, including harness/system reminders 
 - `python -I tools/hdr_chain.py`: numeric model of the final colour chain, SDR and HDR output (findings §10).
 - `python -I tools/make_lut.py`: looks (`src/looks.json`, fields in the docstring) → charts; prints their modelled effect.
 - `python -I tools/preview.py <frame.avif|clip.mp4> ...`: looks on HDR frames of the game → `preview/sheet.png` + numbers.
-- `python -I tools/build_mod.py [--no-install] [--uninstall]`: dev mod (`src/mod/`), refuses while the game runs. `tools/looks.ahk`: F6 / F7 / F8 in game.
+- `python -I tools/build_mod.py [--no-install] [--uninstall]`: dev mod (`src/mod/`), refuses while the game runs. `tools/looks.ahk`: F6 / F7 / F8 / Shift+F8 in game.
 - `python -I tools/refs.py fetch | page | stats [picks.json]`: local reference photos (`notes/refs/`, never committed).
+- `python -I tools/hdr_test.py [--check]`: HDR test pictures with real nits for a look by eye or a photo (2026-12-19: written, on-screen check not run yet).
 - HDR frames: MoodyLab F10 (`tools/snap.py`, 10-bit AVIF). Screenshots only through OBS (suite rule).
 
 ## 5. Versions & Releases

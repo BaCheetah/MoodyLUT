@@ -192,7 +192,7 @@ Method: one recording per view, charts switched every ~1.1 s, vanilla at both en
 Method as §15; "as is" = the picture before any command, compared with known charts in the same view.
 - **After loading a save `photo` is on** (difference to `photo` 3.8 %, to the `lut_02` copy 7.5 %, to no chart 8.9 %), also after switching
   back from another look, after a teleport plus time jump, and after an instant weather change. No re-setting on a timer is needed.
-- Not checked here: a real fast travel with this build (the built-in charts did take over in §17's snapshots), slow weather blends.
+- Real fast travel with this build: §19. Not checked: slow weather blends.
 - Command 0 (no chart) stays without a chart after `BlendTimeOfDay` and after `SetWorldTime`: only a real fast travel / waiting
   brings the weather charts back.
 - **Fire light turned pink** with the first `photo`: bakery, 0.02-0.4 nits, hue 28-32 against 38-40 without a chart. Cause: the green
@@ -201,3 +201,52 @@ Method as §15; "as is" = the picture before any command, compared with known ch
   40 / 33, 38 / 40; `lut_02` 44 / 40, 46 / 39, 41 / 44): golden, slightly yellower than the game.
 - Interiors, saturation: bakery 0.293 without a chart, 0.181 `lut_02`, 0.170 `photo`; inn 0.280 / 0.237 / 0.201; torch yard 0.174 / 0.108 / 0.076.
 - The start place of the pool save (save276) flickers (seen by the user, a rare game bug): do not use it for pictures.
+
+## 19. `photo` holds over real fast travels ✅ (2026-12-19, two F10 snapshots of the user, 20:16:57 and 20:17:53)
+- No same-view pair, so read from the pixels: 0-1.1 % of the coloured pixels lie above the saturation the `photo` chart can give at
+  their brightness and hue (two daylight shots without it: 26-28 %); foliage 0.089 and 0.073 (without: 0.136-0.151).
+- The mod logs nothing during a fast travel. The user saw a short loading bar on both; a picture render and downloads ran on the same
+  machine at that time, cause open ❓.
+
+## 20. Survey with the user ✅ / ❓ (2026-12-19, 80 of 81 answers: sliders on game frames, photo pairs, photo ratings; raw data in `notes/survey/`)
+- **Photos (normal SDR pictures, reliable):** calmer wins. 26 photos rated 1-5: median Oklab C / L for grades 4-5 against 2-3: foliage 0.088 /
+  0.138, strong colours (p90) 0.108 / 0.168, overall 0.053 / 0.067, blue 0.050 / 0.052; rank correlation with the grade p90 -0.64, foliage -0.59.
+  Pairs of different photos: the paler one won 17 of 21. Same photo, one property changed: less green (2 of 2), less fire
+  colour, less evening glow, wood towards yellow instead of red, fog neutral instead of bluish preferred, mostly "rather".
+- **Sliders (HDR AVIF in the app's browser pane) not usable as they are** ❓: a screenshot of the pane shows 0.11-0.12 where the file has
+  0.19-0.22 (x0.57), hue +20 degrees towards green and raised shadows. The user's notes fit that. The raw choices ask for 1.2-1.9 times
+  more colour; times 0.57 they ask for 0.7-1.1, in line with the photos. Not proven that the screen showed the same as the screenshot.
+  Round 2 repeats 12 sliders with true-colour SDR pictures.
+- Words: "everything oversaturated"; night as dark as possible but outlines always visible (now "pitch black"); strong contrast of
+  fire to dark; rather beautiful than strictly real; the look should change with the weather (rain and fog cooler and paler, sun warmer).
+- **`photo` now `green` 0.45, `sat` 0.93** (before 0.55 / 0.97). Modelled: noon foliage 0.104 -> 0.090, p90 0.111 -> 0.101, dusk foliage 0.087 ->
+  0.076, inn 0.230 -> 0.222. Not yet seen in game ❓. The former one stays as `photo_v1` to compare; `photo_green` is gone.
+
+## 21. Survey round 2 and shadow depth ✅ (2026-12-19, 12 sliders with true-colour SDR pictures; F8 tried live by the user at night)
+- The choices are 0.4-1.0 of round 1's (median about 0.6): the pane did show the HDR pictures too pale (§20), round 1's sliders stay unused.
+- Chosen factors on the look each frame had: grass noon 0.8, grass grey day 0.6, sky 1.0 (half a step more) and 8 degrees towards turquoise, evening
+  glow 1.0, inn light 0.8 (a little more) and 6 degrees towards red, bakery 1.0, skin 0.6 and 12 degrees towards yellow, moon blue 1.0, dark
+  forest 1.0. Both dark scenes were called overexposed and hardly usable for a verdict.
+- **`photo` now:** green 0.38 (0.30 for dim greens), sky 0.98 and -8 degrees (moonlight 0.87), warm hues 0.88 and -3 degrees. Modelled
+  against the version before: foliage noon 0.090 -> 0.080, grey day 0.056 -> 0.045, sky 0.094 -> 0.102, inn 0.222 -> 0.198. Skin asked for more
+  than that; skin and fire light share the hue range, so it is a compromise. Not yet seen in game ❓. `photo_v2` = the version before.
+- **Shadow depth:** the user picks the deepest step live (`ShadowWH` 1.3) and wants to try deeper. 1.3 is now the mod's own value, F8 goes
+  on to 1.4, 1.5, 1.6, 1.1 (vanilla), 1.2. That overrules the slider and the note "pitch black, outlines always visible" of §20 until tested.
+- Displays (DXGI minimum): the user's OLED 0.005 nits, their IPS 0.5 nits. Night scenes have medians of 0.1-0.2 nits: an IPS cannot
+  show them. `ShadowWH` acts in the HDR branch only (§1, §10).
+
+## 22. Shadow depth in game, and a curve that keeps the lights ✅ / ❓ (2026-12-19, 14 F10 snapshots 21:50-21:55, user verdict)
+- User: 1.6 is the favourite, vanilla afterwards looks "like a grey veil"; from 1.3 hay bales in a dark barn are gone, and that is
+  wanted: blind without light or potion, with the night vision potion just the outlines (from 1.5 on). The step 1.5 to 1.6 felt very
+  large; lights seemed to go down too.
+- **The lights do go down.** Same view (barn, 1.1 to 1.6), brightness left: 0.2-0.3 nits 0.14, 0.6-1.2 nits 0.28, 1.2-2.5 nits 0.38, 2.5-5
+  nits 0.52, 5-12 nits 0.64. Area with 1-17 nits: 24.6 % -> 2.6 % of the picture. The model (§10) says the same except above 5 nits (0.95
+  against 0.64, few pixels, flickering flames).
+- Deeper shadows also raise dark saturation (the curve runs per channel): 1.1 -> 1.6 about 1.25-1.55x, 0.031-0.037 -> 0.042-0.058 in the dark; still
+  in the range of the liked night photos, so not corrected.
+- **"Lights kept":** `LinearStartWH` 0.08 instead of 0.22 (the toe ends at 6.4 instead of 17.6 nits), `ContrastWH` 1.1, and the exponent
+  that gives the same deep shadows: 1.5 / 1.55 / 1.6 / 1.65 / 1.7 -> 1.61 / 1.67 / 1.73 / 1.78 / 1.84. Modelled share of vanilla, 1.6 plain against
+  lights kept: 0.07 nits 0.08 / 0.08, 0.26 nits 0.15 / 0.18, 1.2 nits 0.31 / 0.50, 2.6 nits 0.47 / 0.85, 5 nits 0.69 / 1.07, 47 nits 1.00 / 1.09.
+  Monotone. By day it also lifts mids and highlights by about 8-10 %.
+- 1.60 with lights kept is now the mod's own value. F8: 1.60, 1.65, 1.70, 1.10 (vanilla), 1.50, 1.55; Shift+F8 toggles lights kept. Not yet seen in
+  game ❓, also whether the potion still shows "just the outlines" with it.

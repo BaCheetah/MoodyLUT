@@ -12,7 +12,12 @@ Look fields (missing = neutral):
   dark_warm 0..1  share of dark_sat that fire-coloured hues get (missing = 1): below 1 torch light keeps its colour
   green     extra factor on foliage greens (hue 120; ends before the yellows, or fire light turns pink)
   fire_hue  degrees towards yellow for dark fire-coloured hues (undoes the pink shift of calm, dark colours)
+  green_low the same for dimmer greens (chart input below ~75: grey days, shade); missing = green
   blue      extra factor on sky blues
+  blue_low  the same for dark blues (moonlight); missing = blue
+  blue_hue  degrees for bright sky blues, negative = towards turquoise
+  warm      extra factor on warm hues (skin, wood, fire light)
+  warm_hue  degrees for warm hues above the dark, negative = towards red
   warmth    shift of every colour towards yellow, Oklab b relative to L (0.005 = barely visible)
   knee      Oklab chroma above which strong colours are compressed (soft)
 """
@@ -32,6 +37,7 @@ import lutlib  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FIELDS = {"title", "hdr_fix", "black", "tint", "sat", "dark_sat", "green", "knee", "dark_warm", "blue", "fire_hue",
+          "green_low", "blue_low", "blue_hue", "warm", "warm_hue",
           "warmth"}
 
 
@@ -68,13 +74,21 @@ def build(base: np.ndarray, look: dict) -> np.ndarray:
     dark = 1 - look.get("dark_sat", 1.0)
     dark = dark * (1 - (1 - look.get("dark_warm", 1.0)) * near(60, 35))
     gain *= 1 - dark * (1 - smooth(bright, 0.10, 0.36))
-    gain *= 1 - (1 - look.get("green", 1.0)) * np.where(hue < 120, near(120, 18), near(120, 36))
-    gain *= 1 - (1 - look.get("blue", 1.0)) * near(260, 35)
+    green = look.get("green", 1.0)
+    low = look.get("green_low", green)
+    green = low + (green - low) * smooth(bright, 0.30, 0.55)
+    gain *= 1 - (1 - look.get("warm", 1.0)) * near(55, 40)
+    gain *= 1 - (1 - green) * np.where(hue < 120, near(120, 18), near(120, 36))
+    blue = look.get("blue", 1.0)
+    blue = look.get("blue_low", blue) + (blue - look.get("blue_low", blue)) * smooth(bright, 0.30, 0.55)
+    gain *= 1 - (1 - blue) * near(260, 35)
     if "knee" in look:
         k, c = look["knee"], chroma * gain
         over = np.maximum(c - k, 0)
         gain *= np.where(c > k, (k + over / (1 + over / (2 * k))) / np.maximum(c, 1e-9), 1)
     turn = np.radians(look.get("fire_hue", 0.0)) * near(45, 30) * (1 - smooth(bright, 0.10, 0.25))
+    turn = turn + np.radians(look.get("warm_hue", 0.0)) * near(55, 35) * smooth(bright, 0.15, 0.35)
+    turn = turn + np.radians(look.get("blue_hue", 0.0)) * near(262, 40) * smooth(bright, 0.30, 0.55)
     a, b = lab[..., 1] * gain, lab[..., 2] * gain
     lab[..., 1], lab[..., 2] = a * np.cos(turn) - b * np.sin(turn), a * np.sin(turn) + b * np.cos(turn)
     lab[..., 2] += look.get("warmth", 0.0) * lab[..., 0]

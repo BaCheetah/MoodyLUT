@@ -4,15 +4,15 @@
   "hdr_fix": 1.0, "black": 4, "tint": 1.0
  },
  "photo": {
-  "title": "from the liked photos: calm greens and sky, fire stays warm",
+  "title": "from the user's survey: calm greens, calm skin and wood, warm fire",
+  "hdr_fix": 1.0, "black": 2, "tint": 0.0, "sat": 0.93, "green": 0.38, "blue": 0.98, "dark_sat": 0.85, "dark_warm": 0.0, "fire_hue": 16, "warmth": 0.003, "green_low": 0.3, "blue_low": 0.87, "blue_hue": -8, "warm": 0.88, "warm_hue": -3
+ },
+ "photo_v2": {
+  "title": "photo before round 2 of the survey",
+  "hdr_fix": 1.0, "black": 2, "tint": 0.0, "sat": 0.93, "green": 0.45, "blue": 0.85, "dark_sat": 0.85, "dark_warm": 0.0, "fire_hue": 16, "warmth": 0.003
+ },
+ "photo_v1": {
+  "title": "photo before the survey: a little more colour",
   "hdr_fix": 1.0, "black": 2, "tint": 0.0, "sat": 0.97, "green": 0.55, "blue": 0.85, "dark_sat": 0.85, "dark_warm": 0.0, "fire_hue": 16, "warmth": 0.003
- },
- "photo_green": {
-  "title": "photo with livelier greens",
-  "hdr_fix": 1.0, "black": 2, "tint": 0.0, "sat": 0.97, "green": 0.82, "blue": 0.85, "dark_sat": 0.85, "dark_warm": 0.0, "fire_hue": 16, "warmth": 0.003
- },
- "photo_calm": {
-  "title": "photo with nearly grey nights",
-  "hdr_fix": 1.0, "black": 3, "tint": 0.0, "sat": 0.97, "green": 0.55, "blue": 0.85, "dark_sat": 0.55, "dark_warm": 0.0, "fire_hue": 16, "warmth": 0.003
  }
 }
