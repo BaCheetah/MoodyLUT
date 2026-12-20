@@ -70,11 +70,7 @@ Per profile (mostly flat over the day): film curve shoulder 0.5–1.5 (mostly 0.
   colour, which `CombineColorGradingWithColorChart` bakes into the same chart); the TOD saturation and film curve
   stay. Still open (in game): screenshots with each cvar 0 to see which ones change the picture.
 
-## 9. Third-party look reference: KCD II Enhanced 0.13.255 ✅ / ❓ (2026-12-18, static look at the Nexus installer, not run)
-- What it is: a ReShade-based package (ReShade 6.8.0 add-on build as `dxgi.dll`, own add-on `KCD2Enhanced.addon64`, RenoDX DLSS 5 add-on, MFG Unlocker as `version.dll`, DLSS SR 310.9.16 swapped in). Its look ("less saturated, more real") comes from a **post-render HDR10 grade** applied before the UI (exposure, contrast, saturation, black level, CMY balance, "author's preferred look" preset), a ReShade preset `KCD2 by Alonz.ini`, and the optional DLSS 5 neural rendering filter. It also sets "hidden" GI / shadow / shadow-pool / async-compute cvars (quality cvars, suite rule 2) and forces HDR10 output.
-- Installer: unsigned custom C++ exe (~1 MB) + 333 MB payload in its own format (footer `TWLRPAK1`, ChaCha20-encrypted, key not stored in plain in `.rdata` / `.data`): neither 7-Zip nor static scanners see the payload. Downloads ReShade from reshade.me with a SHA-256 check and MFG Unlocker from GitHub; asks for an unofficial NVIDIA `nvngx_dlssnr.dll` from a third-party GitHub repo on RTX 20-40.
-- Conflict on this machine: it brings its own DLSS / FSR frame generation and hooks the same swapchain as the installed frame-generation mod (`KCD2FrameGeneration` + `d3d12.dll` proxy, which the Moody mods are developed with). KCD2 1.5 itself ships no frame generation (`Bin\Win64Shared`: DLSS SR, FSR upscaler, XeSS only).
-- → For MoodyLUT the useful part is only the target look: a desaturated, less contrasty grade can be done inside the game's own `HDRPostProcess` chain (§1), without a swapchain hook, and stays visible to OBS / MoodyBench like the rest of the Moody look. Nothing from the package is used (suite rule: third-party files never; ideas from scratch).
+## 9. (removed 2026-12-20: notes on a third-party package, nothing from it is used)
 
 ## 10. HDR output: what a chart can and cannot do ✅ model / ❓ in game (2026-12-19, vanilla `HDRPostProcess.cfx` + `CommonColorTransforms.cfi`, numbers from `tools/hdr_chain.py`)
 - Display of the dev machine (DXGI): HDR10, peak 520 nits, full frame 520, min 0.005. F10 snapshots: max 580-606 nits.
@@ -180,7 +176,7 @@ Method: one recording per view, charts switched every ~1.1 s, vanilla at both en
   with the built-in `photo` 42 %; saturation 0.174 against 0.083 with `fix`. §14's "back to the weather's charts" is wrong.
 - After a fast travel (19:43:31, 2125 m, 3 h) and after waiting (19:46:06) the weather charts are active and the built-in `photo`
   shows: error 9 % with it, 16-18 % with any other chart; noon foliage 0.093 against 0.109 with `photo_green`.
-- After loading a save most likely no chart either ❓ (bakery 19:49:58, no command in that session: saturation 0.280; forest 19:43:04:
+- ❌ Wrong, see §25 (a load brings the weather charts back): After loading a save most likely no chart either ❓ (bakery 19:49:58, no command in that session: saturation 0.280; forest 19:43:04:
   foliage 0.150, 2 minutes before 0.093 after the fast travel). No same-view pair yet.
 - So "vanilla" in §14 and §15 was the game without a chart. It explains why every look was 5-6 % darker at noon there: that is
   the mid darkening of `lut_02`, which all looks keep (§10: up to 11 %).
@@ -248,5 +244,64 @@ Method as §15; "as is" = the picture before any command, compared with known ch
   that gives the same deep shadows: 1.5 / 1.55 / 1.6 / 1.65 / 1.7 -> 1.61 / 1.67 / 1.73 / 1.78 / 1.84. Modelled share of vanilla, 1.6 plain against
   lights kept: 0.07 nits 0.08 / 0.08, 0.26 nits 0.15 / 0.18, 1.2 nits 0.31 / 0.50, 2.6 nits 0.47 / 0.85, 5 nits 0.69 / 1.07, 47 nits 1.00 / 1.09.
   Monotone. By day it also lifts mids and highlights by about 8-10 %.
-- 1.60 with lights kept is now the mod's own value. F8: 1.60, 1.65, 1.70, 1.10 (vanilla), 1.50, 1.55; Shift+F8 toggles lights kept. Not yet seen in
+- 1.60 with lights kept is now the mod's own value. Page Up / Down step lighter / deeper through 1.10 (vanilla), 1.50, 1.55, 1.60, 1.65, 1.70; End toggles lights kept. Not yet seen in
   game ❓, also whether the potion still shows "just the outlines" with it.
+- After about half an hour of play with lights kept (dusk to morning) the user settled on **1.55 with lights kept** as the mod's own value
+  (2026-12-19 23:03; "wow" on two morning snapshots taken with it).
+- **User verdict in a cave by torch light (2026-12-20)**: at 1.55 with lights kept the far hall still shows outlines and even
+  colours, "passt hier auf jeden Fall", the rock looks really good. The signal there: median 0.06 nits, 47 % of the picture
+  below 0.05 nits (MoodyBot FINDINGS §45, test place `cave`, view `cave_far`). So a share of almost half the picture under
+  0.05 nits is fine on this OLED as long as the rest carries the shapes; not tested on the IPS.
+
+## 23. Morning mist was turquoise: look field `mist` ✅ (2026-12-20, 6 F10 snapshots 02:13-02:14, HDR frames from the user's recording)
+- User, riding through mist after a quest cutscene (day 93, 06:00, world time paused): "der ist sehr zu blau". The cutscene just before
+  has grey-blue haze (hue ~252), the mist in play is turquoise (hue 227-229, saturation C/L 0.054-0.060, median 15-43 nits).
+- **It comes from the game**: calculated back, the vanilla chart gives 0.060-0.072 at hue 221-228; `photo` only took 10-15 % off. The
+  profiles' volumetric fog albedo (atmosphere) is blue at 06:00, e.g. `cloudy_no_rain` 0.016 / 0.027 / 0.055. Which profile the quest
+  set is unknown ❓ (the director had handed off; the stored sun colour does not identify a profile, checked on shots with a known one).
+- **A 16^3 chart cannot pick out the mist by hue**: next to grey it has only two blue nodes (hue ~200 and ~264), mist at ~232 is a mix
+  of both. A narrow hue band at 232 did little to the mist (0.060 -> 0.048) and hit the sky as much. Brightness separates them: day sky
+  sits at chart input 1.0, mist at 0.32-0.91, moonlight at 0.31-0.54.
+- New field `mist` in `tools/make_lut.py`: factor on hue 225 ± 45, fading in at input 0.34-0.52 and out at 0.92-1.0. Modelled C/L:
+
+| | vanilla | before | `mist` 0.5 | **0.3** | 0.15 |
+|---|---|---|---|---|---|
+| mist (4 views) | 0.060-0.072 | 0.054-0.060 | 0.035-0.045 | **0.028-0.039** | 0.022-0.033 |
+| grey-blue haze in the cutscene | 0.071 | 0.065 | 0.047 | **0.041** | 0.036 |
+| blue day sky (2 views) | 0.057-0.085 | 0.048-0.070 | 0.045-0.069 | **0.044-0.069** | 0.043-0.069 |
+| blue by night, ~6 nits (3 views) | 0.097-0.139 | 0.078-0.117 | 0.070-0.105 | **0.065-0.100** | 0.063-0.098 |
+
+- `photo` now has `mist` 0.3; the look before is `photo_v3` (F6 list). Installed 2026-12-20 02:22.
+- **Confirmed in game** ✅: the user rode through the same scene again (F10 02:32:30 and 02:32:37, after loading a save): mist C/L median 0.030 and
+  0.029 at 14-15 nits, where the model said 0.028-0.039; pictures grey with a hint of green-blue, sky and faces unchanged. No verdict of the user yet.
+- Side effects to watch: dusk haze and blue shade at 15 nits lose about a quarter of their blue (0.079 -> 0.058), nights 13-20 %.
+
+## 24. Release 1.0.0: HDR only, and what happens without HDR ✅ script test / ❓ in game (2026-12-20)
+- User decision: no SDR version until it has really been tested. The chart holds the HDR shadow repair (§10), which would lift the
+  shadows on SDR, so the look must not show there.
+- HDR is read from `r_HDROutput` (1 on the dev machine; stored in the profile's `attributes.xml`). ❓ That it reads 0 with the menu's HDR switch off has not been
+  seen. `System.IsHDRSupported()` returns 1 here; what it says with HDR off in Windows is unknown, so it is only logged (`ml`).
+- ❌ Replaced by §25 (two bugs in the game test): The pak's weather charts come back after a fast travel whether HDR is on or not (§17). While the look is off (no HDR, `ml_off`) the
+  script therefore puts `ml_vanilla` (copy of `lut_02`) over them after every clock jump over 0.25 h, and once more 5 s later. Up to about 5 s of the look can show.
+- Poll 5 s (one cvar, the clock). Before, the dev build read a file once a second; that is now only in the dev part (`src/dev/`).
+- `tools/test_mod.py` runs the script against a fake game: 66 checks (loads, jumps, HDR off / on, commands, 80 columns). The charts in the release pak are byte-identical to
+  those the user played with from 02:31 to 03:14.
+- HDR off and on in the real game, warning text and dream profile: done, §25.
+
+## 25. Game test of 1.0.0: HDR off / on, loads, waiting, dream; two bugs fixed ✅ (2026-12-20, 12:55-13:16, MoodyBot, save276, OBS shots)
+Measured as mean chroma (max - min channel) and green excess (g - (r + b) / 2) of the 8-bit review image, always against the charts set by hand in the same view.
+- **HDR switch of the game menu**: `r_HDROutput` reads 0 with it off and 1 with it on, live, without a restart; it is saved in `attributes.xml`. `System.IsHDRSupported()` stays 1
+  with the game's HDR off (says nothing about the setting). The warning text shows and is readable; switching HDR back on brings the look back at the next poll.
+- **Every load brings the weather charts back** (the pak's, so with the look), after a fresh start and from the pause menu alike, even when command 0 (no chart) was
+  active before. Corrects §17. Fresh start, HDR off: after the load chroma / green 11.1 / 1.4, `ml_photo` 11.4 / 1.4, `ml_vanilla` 19.6 / 7.8, no chart 20.7 / 6.3.
+  - **Bug 1**: without HDR (or after `ml_off`) the look therefore stayed in the picture after a load, although the status said off. The script skipped the chart on a load.
+- **Waiting (key T, 1 h)** brings the weather charts back too; `Calendar.SetWorldTime` does not (no valid test for this).
+  - **Bug 2**: the clock already runs during the black wait screen, the charts change at its end. The script saw the jump too early and the look stayed (> 14 s, until checked).
+- **Fix**: while the look is off the script sets `ml_vanilla` on a load and with every poll (5 s); no clock logic any more. After the wait the game's colours were back within
+  2 s (at most 5 s). Cost of the repeated command: none measurable (frame time max 16.3 ms with, 16.5 ms without; 50 calls).
+- **Dream profile** (`q_dream` set by `BlendTimeOfDay`; nearly black at the test place, read from the brightest 1500 pixels): a chart set by command covers the dream's own
+  chart. The old script set `ml_photo` on every load, so a dream before the next fast travel would have lost its look. Now the script sets nothing on a load with
+  HDR on, the pak does it: dream (17.0, 1.2, 1.0) = `dream_lut` set by hand (16.9, 1.2, 1.0), with `ml_photo` (10.4, 4.3, 1.6). The normal picture after a load is unchanged (chroma
+  11.5 against 11.3 before). Left over: after `ml_off` / `ml_on` or an HDR switch in game the set chart stays until the next load, fast travel or wait.
+- `ml`, `ml_on`, `ml_off`, `ml_shadows` with value / lighter / deeper / nonsense work in the game as in `tools/test_mod.py` (67 checks).
+- Not tested: a real dream sequence, a real fast travel with HDR off (only waiting), HDR on in the game but off in Windows, other displays.

@@ -1,6 +1,6 @@
-; looks.ahk - keys for the MoodyLUT dev build. AutoHotkey v2. Only while the game has the focus.
-; F6 = next look, Shift+F6 = look before, F7 = built-in look <-> last other one (first: vanilla), F8 = depth of the HDR
-; shadows, Shift+F8 = keep the lights while deepening the shadows, or not.
+; looks.ahk - keys for the MoodyLUT dev build (tools/build_mod.py --dev). AutoHotkey v2. Only while the game has the focus.
+; F6 = next look, Shift+F6 = look before, F7 = built-in look <-> last other one (first: vanilla), Page Up / Page Down =
+; HDR shadows one step lighter / deeper, End = keep the lights while deepening the shadows, or not.
 ; The game folder comes from the environment variable KCD2_GAME or the first argument.
 #Requires AutoHotkey v2.0
 #SingleInstance Force
@@ -28,6 +28,7 @@ send_(cmd) {
 F6::send_("next")
 +F6::send_("prev")
 F7::send_("ab")
-F8::send_("depth")
-+F8::send_("lights")
+PgUp::send_("lighter")
+PgDn::send_("deeper")
+End::send_("lights")
 #HotIf

@@ -1,38 +1,34 @@
--- MoodyLUT (dev build). The look MoodyLUT_BASE is applied in two ways, because the game has two states (2026-12-19):
---   after a fast travel or time skip it uses the colour charts of the weather: the pak replaces them with the look;
---   after loading a save (and after the command's argument "0") it uses no chart at all: this script sets the look
---   with the console command r_ColorGradingChartImage (a command, not a cvar: it cannot be read back).
--- A fast travel drops a chart set by the command, then the first way takes over.
--- Other looks can be laid over it to compare. Never send "0": that is no chart, not the weather's chart.
--- The depth of the shadows on HDR output is set on the game's HDR tone curve (r_HDRTonemapping*WH), relative to the
--- values found at load. A higher ShadowWH alone also darkens the glow of fires (it acts below 17.6 nits); "lights"
--- starts the toe lower (6.4 nits), takes the exponent that gives the same deep shadows, and adds 10 % to the lights.
--- ml_off shows the game without all of it.
--- tools/looks.ahk (F6 / F7 / F8, Shift+F8) writes <game>\moodylut_in.lua = return { "<id>", "<command>" }, read once a second.
--- Log tag [MoodyLUT]. MoodyLUT_BASE and the list MoodyLUT_LOOKS are put in front of this file by tools/build_mod.py.
+-- MoodyLUT: calm, realistic colours and deep nights for Kingdom Come: Deliverance II on OLED displays with HDR.
+-- https://github.com/BaCheetah/MoodyLUT
+--
+-- The colours are a 16^3 colour chart. The game uses the colour charts of the weather, and the pak holds them with the look
+-- built in: after every load, fast travel or time skip the look is there by itself (and dreams keep their own chart).
+-- The console command r_ColorGradingChartImage (a command, not a cvar: it cannot be read back) puts another chart over them
+-- until the next load, fast travel or time skip. The script needs it only to switch the look off and on while playing.
+-- The depth of the shadows is set on the game's HDR tone curve (r_HDRTonemapping*WH), relative to the values found when
+-- the game starts. A higher ShadowWH alone would also darken the glow of fires, so the toe starts lower and the lights get 10 %.
+--
+-- HDR only: without HDR output the script stays off. The look's charts in the pak would still show,
+-- so while it is off (no HDR, or ml_off) it puts a copy of the game's own chart over them with every poll.
+-- Console: ml, ml_off, ml_on, ml_shadows. Log tag [MoodyLUT]. MoodyLUT_BASE is put in front by tools/build_mod.py.
 
 MoodyLUT = MoodyLUT or {}
 local M = MoodyLUT
-local IN_FILE = "moodylut_in.lua"
 local CHART = "r_ColorGradingChartImage"
+local HDR = "r_HDROutput"
 local SHADOW = "r_HDRTonemappingShadowWH"
 local START = "r_HDRTonemappingLinearStartWH"
 local CONTRAST = "r_HDRTonemappingContrastWH"
-local POLL_MS = 1000
--- { name, step on ShadowWH (vanilla 1.1) without "lights", step with "lights" }; the first is the mod's own
--- (user decision 2026-12-19). Numbers: docs/FINDINGS.md, shadow depth.
-local DEPTHS = { { "1.60", 0.50, 0.63 }, { "1.65", 0.55, 0.68 }, { "1.70", 0.60, 0.74 }, { "1.10 vanilla", 0, 0 },
-	{ "1.50", 0.40, 0.51 }, { "1.55", 0.45, 0.57 } }
-local VANILLA_DEPTH = 4
+local POLL_MS = 5000
+-- { name, step on ShadowWH (vanilla 1.1) }, from light to dark. Numbers: docs/FINDINGS.md section 22.
+M.DEPTHS = { { "1.10", 0 }, { "1.50", 0.51 }, { "1.55", 0.57 }, { "1.60", 0.63 }, { "1.65", 0.68 }, { "1.70", 0.74 } }
+M.VANILLA_DEPTH, M.BASE_DEPTH = 1, 3
 local LIGHTS_START, LIGHTS_CONTRAST = 0.08 / 0.22, 1.1
-M.looks = MoodyLUT_LOOKS or {}
-M.base = MoodyLUT_BASE or "base"
-M.look = M.look or 0        -- 0 = the base look
-M.last = M.last or 1        -- look F7 compares with; 1 = vanilla
-M.depth = M.depth or 1
-if M.lights == nil then M.lights = true end
+M.base = MoodyLUT_BASE or "photo"
+M.depth = M.depth or M.BASE_DEPTH
+if M.on == nil then M.on = true end
 
--- Every line also lands in the in-game console, which cuts long lines off: wrap at 80 columns (suite rule).
+-- Every line also lands in the in-game console, which cuts long lines off: wrap at 80 columns.
 local CONSOLE_COLS = 80
 local TAG = "[MoodyLUT] "
 
@@ -58,11 +54,12 @@ local function log(fmt, ...)
 	local ok, msg = pcall(string.format, fmt, ...)
 	emit(ok and msg or tostring(fmt))
 end
+M.log = log
 
 -- SendInfoText looks every word up as a text key: no-break spaces and a digit in front stop that.
-local function say(s)
+function M.say(s, seconds)
 	for _ = 1, 4 do pcall(Game.HideInfoText) end
-	pcall(Game.SendInfoText, (s:gsub(" ", "\194\160")), false, nil, 2)
+	pcall(Game.SendInfoText, (s:gsub(" ", "\194\160")), false, nil, seconds or 2)
 end
 
 -- GetCVar returns nothing at all for an unknown name, which tostring() refuses: the local makes it nil
@@ -71,87 +68,114 @@ local function get(cvar)
 	return v
 end
 
-local function chart(path)
+-- only for the log: not known yet what it says while HDR is off in Windows
+local function hdrSupported()
+	local _, v = pcall(function() return System.IsHDRSupported() end)
+	return v
+end
+
+function M.Hdr() return (tonumber(get(HDR)) or 0) ~= 0 end
+
+function M.SetChart(path)
 	local ok, err = pcall(System.ExecuteCommand, CHART .. " " .. path)
 	if not ok then log("%s: %s", CHART, tostring(err)) end
 end
 
-local function name(i) return i == 0 and M.base or M.looks[i] and M.looks[i][1] or "?" end
+function M.ChartOf(look) return "Textures/colorcharts/ml_" .. look .. "_cch.dds" end
 
-function M.SetLook(i, quiet)
-	if i ~= 0 and not M.looks[i] then return log("no look %s", tostring(i)) end
-	M.look = i
-	if i ~= 0 then M.last = i end
-	chart("Textures/colorcharts/ml_" .. name(i) .. "_cch.dds")
-	log("look %d %s", i, name(i))
-	if not quiet then say(i .. " " .. name(i)) end
+-- shadow, start, contrast of a depth step (the dev build replaces this)
+function M.Curve(i)
+	if i == M.VANILLA_DEPTH then return M.shadow0, M.start0, M.contrast0 end
+	return M.shadow0 + M.DEPTHS[i][2], M.start0 * LIGHTS_START, M.contrast0 * LIGHTS_CONTRAST
 end
 
-function M.SetDepth(i, quiet)
-	M.depth = i
-	local d = DEPTHS[i]
-	local on = M.lights and i ~= VANILLA_DEPTH
-	pcall(System.SetCVar, SHADOW, M.shadow0 + (on and d[3] or d[2]))
-	pcall(System.SetCVar, START, on and M.start0 * LIGHTS_START or M.start0)
-	pcall(System.SetCVar, CONTRAST, on and M.contrast0 * LIGHTS_CONTRAST or M.contrast0)
-	local text = d[1] .. (i == VANILLA_DEPTH and "" or on and " lights kept" or " plain")
-	log("shadows %s", text)
+function M.SetCurve(i)
+	local shadow, start, contrast = M.Curve(i)
+	pcall(System.SetCVar, SHADOW, shadow)
+	pcall(System.SetCVar, START, start)
+	pcall(System.SetCVar, CONTRAST, contrast)
+end
+
+function M.LogCurve()
 	log("  shadow %s start %s contrast %s", tostring(get(SHADOW)), tostring(get(START)), tostring(get(CONTRAST)))
-	if not quiet then say(text) end
 end
 
-function M.ToggleLights()
-	M.lights = not M.lights
-	M.SetDepth(M.depth == VANILLA_DEPTH and 1 or M.depth)
+function M.ShadowText() return M.DEPTHS[M.depth][1] end
+function M.Look() return M.base end
+
+-- Puts the look on or takes it off. loaded: right after loading a save, where the pak's charts already show the look
+-- (a chart set here would cover the one of a dream).
+function M.Apply(loaded)
+	M.hdr = M.Hdr()
+	M.active = M.on and M.hdr
+	if M.active then
+		if not loaded or M.Look() ~= M.base then M.SetChart(M.ChartOf(M.Look())) end
+		M.SetCurve(M.depth)
+		log("look %s", M.Look())
+		log("shadows %s", M.ShadowText())
+		M.LogCurve()
+	else
+		M.SetChart(M.ChartOf("vanilla"))
+		M.SetCurve(M.VANILLA_DEPTH)
+		log("look off: %s", M.on and "no HDR output" or "ml_off")
+		log("shadows vanilla")
+	end
 end
 
-function M.Off()
-	M.Command("vanilla")
-	M.SetDepth(VANILLA_DEPTH, true)
+function M.Warn()
+	log("made for HDR only: HDR is off in the game's settings, MoodyLUT does nothing")
+	M.say("100 % HDR only: MoodyLUT is off, please switch on HDR", 8)
+end
+
+function M.On() M.on = true; M.Apply(); if not M.hdr then M.Warn() end end
+function M.Off() M.on = false; M.Apply() end
+
+-- step: lighter | deeper | <value of the list>
+function M.Shadows(line)
+	local s = tostring(line or ""):gsub('"', ""):gsub("%s+", "")
+	local i
+	if s == "lighter" then i = math.max(M.depth - 1, 1)
+	elseif s == "deeper" then i = math.min(M.depth + 1, #M.DEPTHS)
+	else for k, d in ipairs(M.DEPTHS) do if tonumber(s) and tonumber(s) == tonumber(d[1]) then i = k end end end
+	if not i then
+		local names = {}
+		for k, d in ipairs(M.DEPTHS) do names[k] = d[1] end
+		log("shadows %s", M.ShadowText())
+		return log("usage: ml_shadows lighter | deeper | <value>\n  values: %s\n  1.10 = as in the game, %s = MoodyLUT",
+			table.concat(names, " "), M.DEPTHS[M.BASE_DEPTH][1])
+	end
+	M.depth = i
+	if M.active then M.SetCurve(i) end
+	log("shadows %s%s", M.ShadowText(), M.active and "" or " (while the look is off: no effect)")
+	if M.active then M.LogCurve() end
 end
 
 function M.Status()
-	log("status: look %d %s, shadows %s%s", M.look, name(M.look), DEPTHS[M.depth][1], M.lights and " lights kept" or "")
-	log("  shadow %s start %s contrast %s", tostring(get(SHADOW)), tostring(get(START)), tostring(get(CONTRAST)))
-	for i, l in ipairs(M.looks) do log("  %d %s: %s", i, l[1], l[2]) end
-end
-
--- next | prev | ab | depth | lights | off | status | <number or name> | path <chart path, for tests>
-function M.Command(line)
-	local s = tostring(line or ""):gsub('"', ""):gsub("^%s+", ""):gsub("%s+$", "")
-	local n = #M.looks
-	if s == "next" then return M.SetLook((M.look + 1) % (n + 1)) end
-	if s == "prev" then return M.SetLook((M.look - 1) % (n + 1)) end
-	if s == "ab" then return M.SetLook(M.look == 0 and M.last or 0) end
-	if s == "depth" then return M.SetDepth(M.depth % #DEPTHS + 1) end
-	if s == "lights" then return M.ToggleLights() end
-	if s == "off" then return M.Off() end
-	if s == "" or s == "status" then return M.Status() end
-	local raw = s:match("^path%s+(.+)$")
-	if raw then
-		chart(raw)
-		return log("%s %s", CHART, raw)
-	end
-	if tonumber(s) then return M.SetLook(tonumber(s)) end
-	for i, l in ipairs(M.looks) do if l[1] == s then return M.SetLook(i) end end
-	if s == M.base then return M.SetLook(0) end
-	log("unknown: %s", s)
-	log("usage: ml next | prev | ab | depth | lights | off | status\n  ml <number or name>")
-end
-
--- the request or nil; a missing or half-written file is simply no request
-local function inbox()
-	local ok, t = pcall(dofile, IN_FILE)
-	if ok and type(t) == "table" and t[1] then return tostring(t[1]), t[2] end
+	log("status: %s", M.active and "on" or M.on and "off, no HDR output" or "off (ml_off)")
+	log("  colours %s, shadows %s", M.Look(), M.ShadowText())
+	M.LogCurve()
+	log("  HDR: setting %s, supported %s", tostring(get(HDR)), tostring(hdrSupported()))
+	log("  ml_on | ml_off | ml_shadows")
 end
 
 function M.Poll()
 	M.timer = nil
-	local id, cmd = inbox()
-	if id and id ~= M.lastId then
-		M.lastId = id
-		local ok, err = pcall(M.Command, cmd)
-		if not ok then log("error: %s", tostring(err)) end
+	local ok, err = pcall(function()
+		if M.Hdr() ~= M.hdr then
+			M.Apply()
+			M.warned = nil
+		end
+		if M.on and not M.hdr and not M.warned then
+			M.warned = true
+			M.Warn()
+		end
+		-- every time: a fast travel or time skip brings the pak's charts back, and watching the clock misses the moment
+		-- (it runs ahead of them while waiting). No measurable frame time.
+		if not M.active then M.SetChart(M.ChartOf("vanilla")) end
+	end)
+	if not ok and err ~= M.lastErr then
+		M.lastErr = err
+		log("error: %s", tostring(err))
 	end
 	M.Arm()
 end
@@ -161,20 +185,20 @@ function M.Arm()
 	M.timer = Script.SetTimer(POLL_MS, M.Poll)
 end
 
--- timers die when a save is loaded, and the game starts without a chart
+-- timers die when a save is loaded, and the game takes the weather's charts again
 function M:OnGameplayStarted()
+	M.warned = nil
 	M.Arm()
-	M.SetLook(M.look, true)
-	M.SetDepth(M.depth, true)
+	M.Apply(true)
 end
 
 M.shadow0 = M.shadow0 or tonumber(get(SHADOW)) or 1.1
 M.start0 = M.start0 or tonumber(get(START)) or 0.22
 M.contrast0 = M.contrast0 or tonumber(get(CONTRAST)) or 1
-M.lastId = inbox()
 pcall(UIAction.RegisterEventSystemListener, M, "System", "OnGameplayStarted", "OnGameplayStarted")
-System.AddCCommand("ml", "MoodyLUT.Command('%line')", "MoodyLUT: next | prev | ab | depth | lights | off | status | <look>")
+System.AddCCommand("ml", "MoodyLUT.Status()", "MoodyLUT: what is on")
+System.AddCCommand("ml_on", "MoodyLUT.On()", "MoodyLUT: switch the look on (HDR output only)")
 System.AddCCommand("ml_off", "MoodyLUT.Off()", "MoodyLUT: show the vanilla picture")
-M.Arm()
-log("loaded: ml, ml_off, base look %s, %d to compare", M.base, #M.looks)
+System.AddCCommand("ml_shadows", "MoodyLUT.Shadows('%line')", "MoodyLUT: depth of the shadows: lighter | deeper | <value>")
+log("loaded: base look %s, shadows %s", M.base, M.ShadowText())
 log("  found: shadow %s start %s contrast %s", tostring(M.shadow0), tostring(M.start0), tostring(M.contrast0))

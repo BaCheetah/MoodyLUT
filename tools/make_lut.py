@@ -16,6 +16,8 @@ Look fields (missing = neutral):
   blue      extra factor on sky blues
   blue_low  the same for dark blues (moonlight); missing = blue
   blue_hue  degrees for bright sky blues, negative = towards turquoise
+  mist      extra factor on pale blues and turquoise between night and day sky in brightness (lit mist, haze). Told apart by
+            brightness: the 16^3 grid knows only two blue hues next to grey (~200, ~264), mist at ~232 is a mix of both
   warm      extra factor on warm hues (skin, wood, fire light)
   warm_hue  degrees for warm hues above the dark, negative = towards red
   warmth    shift of every colour towards yellow, Oklab b relative to L (0.005 = barely visible)
@@ -37,8 +39,11 @@ import lutlib  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FIELDS = {"title", "hdr_fix", "black", "tint", "sat", "dark_sat", "green", "knee", "dark_warm", "blue", "fire_hue",
-          "green_low", "blue_low", "blue_hue", "warm", "warm_hue",
+          "green_low", "blue_low", "blue_hue", "mist", "warm", "warm_hue",
           "warmth"}
+
+
+MIST = (225, 45), (0.34, 0.52), (0.92, 1.00)     # hue and width; chart input where it fades in (night stays) and out (day sky stays)
 
 
 def smooth(x, lo, hi):
@@ -82,6 +87,7 @@ def build(base: np.ndarray, look: dict) -> np.ndarray:
     blue = look.get("blue", 1.0)
     blue = look.get("blue_low", blue) + (blue - look.get("blue_low", blue)) * smooth(bright, 0.30, 0.55)
     gain *= 1 - (1 - blue) * near(260, 35)
+    gain *= 1 - (1 - look.get("mist", 1.0)) * near(*MIST[0]) * smooth(bright, *MIST[1]) * (1 - smooth(bright, *MIST[2]))
     if "knee" in look:
         k, c = look["knee"], chroma * gain
         over = np.maximum(c - k, 0)

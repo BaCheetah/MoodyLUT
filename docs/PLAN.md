@@ -78,13 +78,14 @@ Decide after Phase 2: only if the charts hit a wall the player can see.
 - Split of work (FINDINGS §10): **chart = colour**, **HDR tone-curve cvars = brightness and shadow depth**. The chart ideas of §2
   that rely on darkening only work on SDR.
 - First target: night and dusk colour (FINDINGS §11). By day only small steps.
-- Dev build 0.1.0 (`tools/build_mod.py`): **`photo` is the look** (user decision 2026-12-19, FINDINGS §13-§16), in the three
-  weather charts and set by the script after a load (FINDINGS §17: the game has a state without any chart). `vanilla`, `fix`, `photo_v2`, `photo_v1` only for comparing.
-  Keys `tools/looks.ahk`: F6 next, F7 photo <-> last other look, F8 shadow depth, Shift+F8 lights kept or not. Console: `ml`, `ml_off`.
+- Dev build (`tools/build_mod.py --dev`): **`photo` is the look** (user decision 2026-12-19, FINDINGS §13-§16), in the three
+  weather charts; the script sets a chart only to switch off and on (FINDINGS §25). `vanilla`, `fix`, `photo_v2`, `photo_v1` only for comparing.
+  Keys `tools/looks.ahk`: F6 next, F7 photo <-> last other look, Page Up / Down shadows lighter / deeper, End lights kept or not. Console: `mld`, `ml`, `ml_off`.
 - Reference photos stay local (`tools/refs.py`, `notes/refs/`): the user marks what they like, `stats` turns that into targets.
   Photos are exposed and processed by a camera: they give colour relations, not nits.
 - Open, in this order: the light-preserving shadow curve in game (FINDINGS §22), also with the night vision potion and by day, looks per weather (user wish, FINDINGS §20), test on an IPS
   display in HDR and SDR (user: "the next days"), fog days without a chart.
-- **Before a release:** large warnings "OLED with HDR only" (README has one; also Nexus page and `README.txt`), and a decision after the IPS
-  test: a milder depth for other displays, an SDR variant without the HDR fix, or no support for them.
+- **1.0.0 (2026-12-20): HDR only, made for OLED, no SDR version** (user decision; FINDINGS §24). Warnings in README, `README.txt`, Nexus text and, without HDR, on
+  the screen. Tested in the game: HDR off / on, loads, waiting, dream profile (FINDINGS §25, two bugs fixed). After the upload: Nexus link in README and `AGENT_INSTALL.md` of the suite.
+- Later, only with real tests: an SDR variant without the HDR fix, a milder depth for other displays.
 - Shader patch (Phase 4) only if the chart is too coarse below 0.2 nits: there the decode could be fixed exactly.

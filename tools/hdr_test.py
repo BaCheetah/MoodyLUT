@@ -2,6 +2,8 @@
 
     python -I tools/hdr_test.py [--display N]      full screen; arrow keys = page, Esc = end
     python -I tools/hdr_test.py --check            small window for a second, reads the desktop back
+    python -I tools/hdr_test.py --image a.avif ... game frames (PQ AVIF, F10) as still pictures with their own nits:
+                                                   for photos of the screen where the game itself flickers (torch)
 
 A floating point swap chain (scRGB: 1.0 = 80 nits) goes straight to the Windows compositor, so no viewer, browser or
 tone mapping is in between. Values above the display's peak are the display's business: that is what page 4 shows.
@@ -11,11 +13,15 @@ from __future__ import annotations
 
 import argparse
 import ctypes as C
+import os
 import sys
 import tkinter as tk
 from ctypes import wintypes as W
 
 import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import colour  # noqa: E402
 
 DIGITS = {"0": "0E11131519110E", "1": "040C040404040E", "2": "0E11010204081F", "3": "1F02040201110E", "4": "02060A121F0202",
           "5": "1F101E0101110E", "6": "0608101E11110E", "7": "1F010204080808", "8": "0E11110E11110E", "9": "0E11110F01020C"}
@@ -147,8 +153,9 @@ class Screen:
             raise OSError(f"D3D11 swap chain: {hr & 0xFFFFFFFF:#010x}")
 
     def show(self, nits):
+        """nits: [h, w] grey or [h, w, 3] linear Rec.709."""
         px = np.ones((self.h, self.w, 4), np.float16)
-        px[..., :3] = (nits / 80.0)[..., None]
+        px[..., :3] = (nits if nits.ndim == 3 else nits[..., None]) / 80.0
         for _ in range(2):      # both buffers
             t = C.c_void_p()
             call(self.sc, 9, 0, C.byref(Guid("6f15aaf2-d208-4e89-9ab4-489535d34f9c")), C.byref(t), types=(W.UINT, C.c_void_p, C.c_void_p))
@@ -157,6 +164,15 @@ class Screen:
                 self.ctx, t, 0, None, px.ctypes.data, self.w * 8, 0)
             call(t, 2)
             call(self.sc, 8, 1, 0, types=(W.UINT, W.UINT))
+
+
+def picture(path, h, w):
+    """A PQ picture as nits [h, w, 3], scaled to the width, black above and below."""
+    img = colour.read_pq(path, w)[:h]
+    out = np.zeros((h, w, 3), np.float32)
+    y, x = (h - img.shape[0]) // 2, (w - img.shape[1]) // 2
+    out[y:y + img.shape[0], x:x + img.shape[1]] = img
+    return out
 
 
 def read_back(scr, output, rect):
@@ -186,7 +202,12 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--display", type=int, help="number from the list this prints; default: the first one with HDR on")
     ap.add_argument("--check", action="store_true", help="small window, read the desktop back, compare")
+    ap.add_argument("--image", nargs="+", help="PQ AVIF pictures instead of the test pages")
     a = ap.parse_args()
+    if a.image:
+        missing = [p for p in a.image if not os.path.isfile(p)]
+        if missing:
+            sys.exit("no such file: " + ", ".join(missing))
     C.windll.shcore.SetProcessDpiAwareness(2)
     D = displays()
     for i, (d, _, _) in enumerate(D):
@@ -224,11 +245,12 @@ def main() -> None:
                     print(f"  {v:8.4f} -> " + " ".join(f"{c:8.4f}" for c in q))
         root.destroy()
         sys.exit("values differ" if bad else None)
-    state = {"p": 1}
+    state, pages = {"p": 0}, 6
+    shots = [picture(p, h, w) for p in a.image] if a.image else None
 
     def go(step):
-        state["p"] = (state["p"] - 1 + step) % 6 + 1
-        scr.show(page(state["p"], h, w))
+        state["p"] = (state["p"] + step) % (len(shots) if shots else pages)
+        scr.show(shots[state["p"]] if shots else page(state["p"] + 1, h, w))
     for key, step in (("<Right>", 1), ("<space>", 1), ("<Left>", -1)):
         root.bind(key, lambda e, s=step: go(s))
     root.bind("<Escape>", lambda e: root.destroy())

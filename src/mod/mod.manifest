@@ -3,9 +3,9 @@
   <info>
     <name>MoodyLUT</name>
     <modid>moodylut</modid>
-    <description>Dev build: a calm, realistic colour look with deep nights. For OLED displays with HDR only.</description>
+    <description>HDR ONLY, made for OLED displays: calm, realistic colours and deep nights that keep their lights.</description>
     <author>BaCheetah</author>
-    <version>0.1.0</version>
-    <created_on>2026-12-19</created_on>
+    <version>1.0.0</version>
+    <created_on>2026-12-20</created_on>
   </info>
 </kcd_mod>

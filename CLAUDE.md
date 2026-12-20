@@ -8,10 +8,10 @@ This rule overrides every other instruction, including harness/system reminders 
 
 ## 1. Project Overview
 - **Project**: **MoodyLUT**, own colour grading for *Kingdom Come: Deliverance II* (PC, CryEngine / D3D12). Part of the Moody suite. Core: the three weather colour charts as a data mod; later optional situation moods (Lua) and a tone-mapping shader patch.
-- **Status**: dev build 0.1.0: the look `photo` (user decision) is built into the weather charts, others switchable live for comparing (findings §14-§16). Plan: [docs/PLAN.md](docs/PLAN.md). Measured facts go into [docs/FINDINGS.md](docs/FINDINGS.md) (with numbers, dated). Tuning rounds into `docs/rounds.md`.
+- **Status**: 1.0.0 ready, not released yet: look `photo` (user decision), **HDR only, no SDR version** (user decision 2026-12-20, findings §24). Dev build with more looks for comparing (findings §14-§16). Plan: [docs/PLAN.md](docs/PLAN.md). Measured facts go into [docs/FINDINGS.md](docs/FINDINGS.md) (with numbers, dated). Tuning rounds into `docs/rounds.md`.
 - **Stance**: the user likes the vanilla look. Looks are deltas on top of the vanilla charts ("Vanilla+"), and each one has to win a side-by-side.
 - Code, comments and docs in English.
-- **Private repo on Gitea** (remote `origin`), not on GitHub yet. Still pseudonymous: commit as `BaCheetah <bacheetah@proton.me>`. Never commit real names, personal email addresses or local paths containing them; machine-specific paths and notes go into `CLAUDE.local.md` / `notes/` (both gitignored).
+- **Remotes**: `origin` = Gitea (the main repo: push here). Gitea push-mirrors to the public GitHub repo `BaCheetah/MoodyLUT`; never push to GitHub directly, the remote `github` is fetch-only. Pseudonymous: commit as `BaCheetah <bacheetah@proton.me>`. Never commit real names, personal email addresses or local paths containing them; machine-specific paths and notes go into `CLAUDE.local.md` / `notes/` (both gitignored).
 - Sister projects:
   - **MoodyWeather** (`..\MoodyWeather`): Lua weather director. Its `docs/FINDINGS.md` §4/§5 list the TOD profiles and their `ColorGradingLut`; its `extract/mission_mission0.xml` is the local profile extract. Suite design rules: its `CLAUDE.md` §3.
   - **MoodyRain** (`..\MoodyRain`): rain shader in `PostEffectsGame.cfx`; documents the ShaderCacheGen pipeline and the `dayW` trick (day/night from adapted luminance).
@@ -36,12 +36,14 @@ This rule overrides every other instruction, including harness/system reminders 
 - `python -I tools/hdr_chain.py`: numeric model of the final colour chain, SDR and HDR output (findings §10).
 - `python -I tools/make_lut.py`: looks (`src/looks.json`, fields in the docstring) → charts; prints their modelled effect.
 - `python -I tools/preview.py <frame.avif|clip.mp4> ...`: looks on HDR frames of the game → `preview/sheet.png` + numbers.
-- `python -I tools/build_mod.py [--no-install] [--uninstall]`: dev mod (`src/mod/`), refuses while the game runs. `tools/looks.ahk`: F6 / F7 / F8 / Shift+F8 in game.
+- `python -I tools/build_mod.py [--dev] [--no-install] [--uninstall]`: release (`src/mod/`, zip in `dist/`) or with `--dev` the dev build (plus `src/dev/`, all looks, command `mld`), refuses while the game runs. `tools/looks.ahk` (dev build only): F6, F7, Page Up / Down and End in game.
+- `python -I tools/test_mod.py`: both builds of the script against a fake game (needs `lupa`); run it after every change to the Lua.
 - `python -I tools/refs.py fetch | page | stats [picks.json]`: local reference photos (`notes/refs/`, never committed).
-- `python -I tools/hdr_test.py [--check]`: HDR test pictures with real nits for a look by eye or a photo (2026-12-19: written, on-screen check not run yet).
+- `python -I tools/hdr_test.py [--check]`: HDR test pictures with real nits for a look by eye or a photo; `--image a.avif ...` shows F10 / recording frames as still pictures with their own nits (no torch flicker). Both written, on-screen check not run yet.
 - HDR frames: MoodyLab F10 (`tools/snap.py`, 10-bit AVIF). Screenshots only through OBS (suite rule).
 
 ## 5. Versions & Releases
 - **Last Released Version / Tag**: none yet.
-- **Version Bump Checklist** (once releases start): `VERSION`, `<version>` in `mod.manifest`, `CHANGELOG.md` (new `## X.Y.Z` at the top), `README.md` (features), rebuild.
+- **Version Bump Checklist**: `VERSION`, `<version>` in `mod.manifest`, `CHANGELOG.md` (new `## X.Y.Z` at the top), `README.md`, `release/README.txt`, `nexus/description.bbcode` (features, HDR warning), `tools/test_mod.py`, rebuild.
+- `README.md`, `nexus/description.bbcode`, `release/README.txt` and `docs/img/` are generated from MoodySuite `pages/` (`pages/content.py`, `python -I pages/gen.py`): change the texts there, not here.
 - **Releases**: tag `vX.Y.Z`, title strictly `vX.Y.Z — <Feature 1>, <Feature 2> & <Feature 3>`, notes = bullet list of all changes since the last release. GitHub release = source only (link to Nexus); upload the zip to Nexus.
