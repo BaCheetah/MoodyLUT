@@ -14,7 +14,7 @@ HDR only · Made for OLED · Calm greens · Deep nights · Golden fire
 >
 > - **You need HDR, switched on in Windows and in the game.** There is no SDR version: I have not tested one properly, and releasing it like that would not be fair. Without HDR the mod switches itself off.
 > - **Made on and for an OLED.** Nights go down to black. On IPS or VA displays it is untested: dark places are likely to turn into a black or grey area without detail.
-> - **The pictures here are SDR.** They show the colours, not the depth and the glow of an HDR display.
+> - **The pictures marked HDR are real HDR.** Open this page in Chrome or Edge on an HDR display to see the glow. Everywhere else they are normal pictures that show the colours, not the depth.
 
 ## What you will see
 
@@ -29,11 +29,17 @@ Meadows, hedges and forests calm down. Skin, wood and stone look natural, fire s
 ### Nights that are really dark
 Without a light you see very little. With a torch you see what it lights. **Torches, windows and fires keep their brightness** while the shadows around them go deep.
 
+<p align="center"><img src="docs/img/lut_cave.jpg" alt="Nights that are really dark"></p>
+<p align="center"><sub>A cave by torchlight. HDR.</sub></p>
+
 ### Mist without the turquoise
 Lit morning mist turns pale instead of blue-green.
 
 ### Clean shadows
 On HDR output the game makes dark colours up to twice as saturated. That is corrected.
+
+<p align="center"><img src="docs/img/lut_village.jpg" alt="Clean shadows"></p>
+<p align="center"><sub>A village in the morning sun. HDR.</sub></p>
 
 ## Before you download
 
