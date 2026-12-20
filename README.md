@@ -10,7 +10,7 @@ HDR only · Made for OLED · Calm greens · Deep nights · Golden fire
 [**Download on Nexus Mods**](https://www.nexusmods.com/kingdomcomedeliverance2/mods/4188) · [Before you download](#before-you-download) · [Install](#install) · [Changelog](CHANGELOG.md)
 
 > [!CAUTION]
-> **HDR only. Made for OLED displays.**
+> **Does it fit your display?**
 >
 > - **You need HDR, switched on in Windows and in the game.** There is no SDR version: I have not tested one properly, and releasing it like that would not be fair. Without HDR the mod switches itself off.
 > - **Made on and for an OLED.** Nights go down to black. On IPS or VA displays it is untested: dark places are likely to turn into a black or grey area without detail.
@@ -40,6 +40,26 @@ On HDR output the game makes dark colours up to twice as saturated. That is corr
 
 <p align="center"><img src="docs/img/lut_village.jpg" alt="Clean shadows"></p>
 <p align="center"><sub>A village in the morning sun. HDR.</sub></p>
+
+<details>
+<summary><b>5 more pictures in real HDR.</b></summary>
+
+<p align="center"><img src="docs/img/lut_street.jpg" alt="A street in Kutná Hora."></p>
+<p align="center"><sub>A street in Kutná Hora.</sub></p>
+
+<p align="center"><img src="docs/img/lut_hill.jpg" alt="The view from Kutná Hora."></p>
+<p align="center"><sub>The view from Kutná Hora.</sub></p>
+
+<p align="center"><img src="docs/img/lut_courtyard.jpg" alt="A courtyard in Kutná Hora."></p>
+<p align="center"><sub>A courtyard in Kutná Hora.</sub></p>
+
+<p align="center"><img src="docs/img/lut_camp.jpg" alt="A camp in the morning haze."></p>
+<p align="center"><sub>A camp in the morning haze.</sub></p>
+
+<p align="center"><img src="docs/img/lut_chandelier.jpg" alt="A chandelier and a little daylight."></p>
+<p align="center"><sub>A chandelier and a little daylight.</sub></p>
+
+</details>
 
 ## Before you download
 
