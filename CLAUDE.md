@@ -8,7 +8,7 @@ This rule overrides every other instruction, including harness/system reminders 
 
 ## 1. Project Overview
 - **Project**: **MoodyLUT**, own colour grading for *Kingdom Come: Deliverance II* (PC, CryEngine / D3D12). Part of the Moody suite. Core: the three weather colour charts as a data mod; later optional situation moods (Lua) and a tone-mapping shader patch.
-- **Status**: 1.0.0 ready, not released yet: look `photo` (user decision), **HDR only, no SDR version** (user decision 2026-12-20, findings §24). Dev build with more looks for comparing (findings §14-§16). Plan: [docs/PLAN.md](docs/PLAN.md). Measured facts go into [docs/FINDINGS.md](docs/FINDINGS.md) (with numbers, dated). Tuning rounds into `docs/rounds.md`.
+- **Status**: released 1.0.0 (Nexus: https://www.nexusmods.com/kingdomcomedeliverance2/mods/4188): look `photo` (user decision), **HDR only, no SDR version** (user decision 2026-12-20, findings §24). Dev build with more looks for comparing (findings §14-§16). Plan: [docs/PLAN.md](docs/PLAN.md). Measured facts go into [docs/FINDINGS.md](docs/FINDINGS.md) (with numbers, dated). Tuning rounds into `docs/rounds.md`.
 - **Stance**: the user likes the vanilla look. Looks are deltas on top of the vanilla charts ("Vanilla+"), and each one has to win a side-by-side.
 - Code, comments and docs in English.
 - **Remotes**: `origin` = Gitea (the main repo: push here). Gitea push-mirrors to the public GitHub repo `BaCheetah/MoodyLUT`; never push to GitHub directly, the remote `github` is fetch-only. Pseudonymous: commit as `BaCheetah <bacheetah@proton.me>`. Never commit real names, personal email addresses or local paths containing them; machine-specific paths and notes go into `CLAUDE.local.md` / `notes/` (both gitignored).
@@ -43,7 +43,7 @@ This rule overrides every other instruction, including harness/system reminders 
 - HDR frames: MoodyLab F10 (`tools/snap.py`, 10-bit AVIF). Screenshots only through OBS (suite rule).
 
 ## 5. Versions & Releases
-- **Last Released Version / Tag**: none yet.
+- **Last Released Version / Tag**: 1.0.0 / `v1.0.0` (2026-12-20: first release, look `photo`, shadow depth 1.55 with the lights kept, HDR only; FINDINGS §23-25).
 - **Version Bump Checklist**: `VERSION`, `<version>` in `mod.manifest`, `CHANGELOG.md` (new `## X.Y.Z` at the top), `README.md`, `release/README.txt`, `nexus/description.bbcode` (features, HDR warning), `tools/test_mod.py`, rebuild.
 - `README.md`, `nexus/description.bbcode`, `release/README.txt` and `docs/img/` are generated from MoodySuite `pages/` (`pages/content.py`, `python -I pages/gen.py`): change the texts there, not here.
 - **Releases**: tag `vX.Y.Z`, title strictly `vX.Y.Z — <Feature 1>, <Feature 2> & <Feature 3>`, notes = bullet list of all changes since the last release. GitHub release = source only (link to Nexus); upload the zip to Nexus.

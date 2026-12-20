@@ -59,6 +59,7 @@ CONSOLE (optional, open it with ~)
 
 LINKS
 -----
+  MoodyLUT      https://www.nexusmods.com/kingdomcomedeliverance2/mods/4188
   Source        https://github.com/BaCheetah/MoodyLUT
   MoodyRain     https://www.nexusmods.com/kingdomcomedeliverance2/mods/4064
   MoodyClouds   https://www.nexusmods.com/kingdomcomedeliverance2/mods/4106

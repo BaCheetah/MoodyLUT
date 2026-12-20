@@ -7,7 +7,7 @@
 **The same game, with the neon wiped off.**<br>
 HDR only · Made for OLED · Calm greens · Deep nights · Golden fire
 
-**Download on Nexus Mods** (page follows) · [Before you download](#before-you-download) · [Install](#install) · [Changelog](CHANGELOG.md)
+[**Download on Nexus Mods**](https://www.nexusmods.com/kingdomcomedeliverance2/mods/4188) · [Before you download](#before-you-download) · [Install](#install) · [Changelog](CHANGELOG.md)
 
 > [!CAUTION]
 > **HDR only. Made for OLED displays.**
