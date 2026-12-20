@@ -305,3 +305,44 @@ Measured as mean chroma (max - min channel) and green excess (g - (r + b) / 2) o
   11.5 against 11.3 before). Left over: after `ml_off` / `ml_on` or an HDR switch in game the set chart stays until the next load, fast travel or wait.
 - `ml`, `ml_on`, `ml_off`, `ml_shadows` with value / lighter / deeper / nonsense work in the game as in `tools/test_mod.py` (67 checks).
 - Not tested: a real dream sequence, a real fast travel with HDR off (only waiting), HDR on in the game but off in Windows, other displays.
+
+## 26. Interiors: why some corners go black ✅ offline / ❓ in game (2026-12-20, vanilla shaders, `system.cfg`, cvar dump, 4 frames of 2026-12-19)
+Trigger: user after 1.0.0: the darkening overall is great, some indoor corners feel too dark. No snapshot of such a corner yet
+(the F10 script was not running), so the frames are older ones shot with the game's own curve and re-toned.
+- **The tone curve** (1.55, lights kept) leaves this share of the game's brightness: 0.05 nits 0.09, 0.1 nits 0.13, 0.2 nits 0.18, 0.4 nits 0.27, 0.8 nits 0.41,
+  1.6 nits 0.65, 3.2 nits 0.96. The curve is the last step and works per channel, so re-toning is exact apart from grain and UI. Check
+  against same-view shots: median 0.057 / 0.058 nits (step 1.73) and 0.285 / 0.292 (step 1.78), model / shot.
+- Picture below 0.05 nits, by day: house 11.6 % (game) -> 44.6 %, barn 29 -> 63 %, bakery 25 -> 82 %.
+
+| step | house: below 0.05 nits / median | barn | bakery | village night |
+|---|---|---|---|---|
+| game 1.10 | 12 % / 0.296 | 29 % / 0.115 | 25 % / 0.091 | 11 % / 0.184 |
+| **1.55 (1.0.0)** | 45 % / 0.073 | 63 % / 0.016 | 82 % / 0.013 | 63 % / 0.033 |
+| 1.45 (`ShadowWH` 1.52) | 38 % / 0.107 | 58 % / 0.027 | 73 % / 0.022 | 48 % / 0.053 |
+| 1.35 (1.38) | 30 % / 0.154 | 51 % / 0.046 | 60 % / 0.037 | 31 % / 0.083 |
+| 1.55, never below 35 % of the game (needs a shader) | 33 % / 0.111 | 54 % / 0.040 | 67 % / 0.032 | 37 % / 0.066 |
+
+- **The game itself already cuts ambient light in corners to zero.** `TiledShading.cfi`: ambient x `saturate(1 - a * amount)^2`, `a` = SSDO occlusion,
+  `r_ssdoAmountAmbient` **2.3** (`system.cfg`). Left over at a = 0.2 / 0.3 / 0.4 / 0.45: 0.29 / 0.10 / 0.006 / 0. With 1.6: 0.46 / 0.27 / 0.13 / 0.08. Bright
+  surfaces are spared a little (`r_ssdoColorBleeding` 0.8). The voxel GI below it already holds its own occlusion, so corners are darkened twice, and
+  the toe of the tone curve then deepens that a third time.
+- **The game turns its bounce light down while the camera is indoors**: `e_svoTI_IndoorSkyMultiplier` **0.2** and `e_svoTI_IndoorSunMultiplier` **0.3** (injection of sky
+  and sun light into the voxels, fades over 2 / 5 s). Help texts in `WHGame.dll`; the effect has not been seen in game ❓.
+- ❌ Corrected the same evening by a game run (three rooms, one save): the two indoor multipliers do next to nothing there, and switching the SSDO off altogether lifts the dark parts only 1.3-1.5x.
+  The tone curve is the largest single part: step 1.45 lifts them 1.6-2.0x, 1.35 2.6-3.3x.
+- None of these cvars is in a quality group (`Config/CVarGroups`), so the graphics menu should not touch them. Whether they can be set from mod Lua while playing ❓
+  (eight other `e_svoTI_*` look cvars can: MoodyWeather findings §13).
+- The SSDO pass and the place where it is applied sit in one shader, `DeferredShading.cfx` (with `TiledShading.cfi`). No Moody pak patches it.
+- `e_svoTI_RT_Active` (mesh tracing of the old CryEngine) is dead: the shader code is commented out, "We don't support mesh tracing".
+- Script and sheet: `notes/indoor/curves.py`, `curves.png` (local).
+
+## 27. Nighthawk with the release depth: outlines, the night stays ✅ (2026-12-20, 21:21-21:39, user's F10 pairs, `photo`, shadows 1.55 lights kept)
+- Answers the open point of §22: with 1.55 lights kept the potion still gives "just the outlines". Pairs from the same camera, potion off / on
+  (MoodyLab snap 2026-12-20):
+  - Kutná Hora market at 00:12 / 00:17 (`212148`, `212216`): median 0.03 -> 0.65 nits, p90 0.27 -> 5.4, p99 1.0 -> 19; above 400 nits
+    0.002 % -> 0.10 % (torches). Clock tower, facades and market stall come back; sky stays night blue.
+  - Ovens outside Kutná Hora at 00:14 / 00:17 (`212825`, `212847`): median 0.02 -> 0.41 nits, above 400 nits 0.006 % -> 0.15 %.
+    White plaster in moonlight turns lilac-blue with the potion.
+  - A third pair (02:47, `213921` / `213949`, dark lane by a wall): median 0.00 -> 0.07 nits; even with the potion almost black.
+- So the potion lifts the median about 20x; light sources keep their peak (market: max 576 / 573 nits).
+- Page: the market pair is the seamless split `lut_nighthawk` (left half off, right half on), the oven frame with the potion is `lut_ovens`.

@@ -27,10 +27,10 @@ Meadows, hedges and forests calm down. Skin, wood and stone look natural, fire s
 <p align="center"><sub>Same moment, look off and on.</sub></p>
 
 ### Nights that are really dark
-Without a light you see very little. With a torch you see what it lights. **Torches, windows and fires keep their brightness** while the shadows around them go deep.
+Without a light you see very little. With a torch you see what it lights. **Torches, windows and fires keep their brightness** while the shadows around them go deep. **Nighthawk finally has a purpose:** the depth was tuned with the potion in mind. Drink it and the outlines come back, while the night still looks like night.
 
-<p align="center"><img src="docs/img/lut_cave.jpg" alt="Nights that are really dark"></p>
-<p align="center"><sub>A cave by torchlight. HDR.</sub></p>
+<p align="center"><img src="docs/img/lut_nighthawk.jpg" alt="Nights that are really dark"></p>
+<p align="center"><sub>Same spot, same night in Kutná Hora: no potion on the left, Nighthawk on the right. HDR.</sub></p>
 
 ### Mist without the turquoise
 Lit morning mist turns pale instead of blue-green.
@@ -42,7 +42,13 @@ On HDR output the game makes dark colours up to twice as saturated. That is corr
 <p align="center"><sub>A village in the morning sun. HDR.</sub></p>
 
 <details>
-<summary><b>5 more pictures in real HDR.</b></summary>
+<summary><b>7 more pictures in real HDR.</b></summary>
+
+<p align="center"><img src="docs/img/lut_cave.jpg" alt="A cave by torchlight."></p>
+<p align="center"><sub>A cave by torchlight.</sub></p>
+
+<p align="center"><img src="docs/img/lut_ovens.jpg" alt="Ovens at night, with Nighthawk."></p>
+<p align="center"><sub>Ovens at night, with Nighthawk.</sub></p>
 
 <p align="center"><img src="docs/img/lut_street.jpg" alt="A street in Kutná Hora."></p>
 <p align="center"><sub>A street in Kutná Hora.</sub></p>
