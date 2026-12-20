@@ -18,7 +18,7 @@ HDR only · Made for OLED · Calm greens · Deep nights · Golden fire
 
 ## What you will see
 
-MoodyLUT is a colour look that stays close to the game's own picture and takes back what shouts.
+MoodyLUT is a colour look that stays close to the game's own picture and takes back what shouts. **No ReShade needed:** it works through the game's own colour charts.
 
 ### Summer instead of neon
 Meadows, hedges and forests calm down. Skin, wood and stone look natural, fire stays golden, blue skies stay blue.
