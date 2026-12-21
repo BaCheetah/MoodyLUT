@@ -8,8 +8,10 @@
 -- The depth of the shadows is set on the game's HDR tone curve (r_HDRTonemapping*WH), relative to the values found when
 -- the game starts. A higher ShadowWH alone would also darken the glow of fires, so the toe starts lower and the lights get 10 %.
 --
--- HDR only: without HDR output the script stays off. The look's charts in the pak would still show,
--- so while it is off (no HDR, or ml_off) it puts a copy of the game's own chart over them with every poll.
+-- Without HDR output (SDR) the shadow depth does not exist (the HDR tone curve is not used) and the HDR charts in the
+-- pak would lift the shadows, so the script puts the look's SDR chart (same colours, no HDR repair) over them with every
+-- poll. While the look is off (ml_off) it puts a copy of the game's own chart over them instead.
+-- The shadow depth the player picks is kept in the save (game script global ml_depth = value x 100, 0 = not set).
 -- Console: ml, ml_off, ml_on, ml_shadows. Log tag [MoodyLUT]. MoodyLUT_BASE is put in front by tools/build_mod.py.
 
 MoodyLUT = MoodyLUT or {}
@@ -21,10 +23,14 @@ local START = "r_HDRTonemappingLinearStartWH"
 local CONTRAST = "r_HDRTonemappingContrastWH"
 local POLL_MS = 5000
 -- { name, step on ShadowWH (vanilla 1.1) }, from light to dark. Numbers: docs/FINDINGS.md section 22.
-M.DEPTHS = { { "1.10", 0 }, { "1.50", 0.51 }, { "1.55", 0.57 }, { "1.60", 0.63 }, { "1.65", 0.68 }, { "1.70", 0.74 } }
-M.VANILLA_DEPTH, M.BASE_DEPTH = 1, 3
+-- 1.20-1.40: lighter steps for brighter rooms and displays (the same lights-kept curve, modelled 2026-12-21)
+M.DEPTHS = { { "1.10", 0 }, { "1.20", 0.15 }, { "1.30", 0.27 }, { "1.40", 0.39 }, { "1.50", 0.51 }, { "1.55", 0.57 },
+	{ "1.60", 0.63 }, { "1.65", 0.68 }, { "1.70", 0.74 } }
+M.VANILLA_DEPTH, M.BASE_DEPTH = 1, 6
+local SAVE_DEPTH = "ml_depth"
 local LIGHTS_START, LIGHTS_CONTRAST = 0.08 / 0.22, 1.1
 M.base = MoodyLUT_BASE or "photo"
+M.sdrLook = MoodyLUT_SDR or (M.base .. "_sdr")
 M.depth = M.depth or M.BASE_DEPTH
 if M.on == nil then M.on = true end
 
@@ -101,6 +107,21 @@ function M.LogCurve()
 end
 
 function M.ShadowText() return M.DEPTHS[M.depth][1] end
+
+-- the depth in the save: the value, not the list index, so later lists still find it
+function M.SaveDepth()
+	pcall(function() Variables.SetGlobal(SAVE_DEPTH, math.floor(tonumber(M.DEPTHS[M.depth][1]) * 100 + 0.5)) end)
+end
+
+function M.LoadDepth()
+	local ok, v = pcall(function() return Variables.GetGlobal(SAVE_DEPTH) end)
+	v = ok and tonumber(v) or 0
+	if v <= 0 then return false end
+	for k, d in ipairs(M.DEPTHS) do
+		if math.floor(tonumber(d[1]) * 100 + 0.5) == math.floor(v + 0.5) then M.depth = k; return true end
+	end
+	return false
+end
 function M.Look() return M.base end
 
 -- Puts the look on or takes it off. loaded: right after loading a save, where the pak's charts already show the look
@@ -114,17 +135,22 @@ function M.Apply(loaded)
 		log("look %s", M.Look())
 		log("shadows %s", M.ShadowText())
 		M.LogCurve()
+	elseif M.on then
+		M.SetChart(M.ChartOf(M.sdrLook))
+		M.SetCurve(M.VANILLA_DEPTH)
+		log("look %s (SDR: colours only)", M.sdrLook)
+		log("shadows vanilla: the depth needs HDR output")
 	else
 		M.SetChart(M.ChartOf("vanilla"))
 		M.SetCurve(M.VANILLA_DEPTH)
-		log("look off: %s", M.on and "no HDR output" or "ml_off")
+		log("look off: ml_off")
 		log("shadows vanilla")
 	end
 end
 
 function M.Warn()
-	log("made for HDR only: HDR is off in the game's settings, MoodyLUT does nothing")
-	M.say("100 % HDR only: MoodyLUT is off, please switch on HDR", 8)
+	log("SDR: the colours are on, the shadow depth needs HDR output")
+	M.say("100 % colours on SDR: the shadow depth of MoodyLUT needs HDR", 6)
 end
 
 function M.On() M.on = true; M.Apply(); if not M.hdr then M.Warn() end end
@@ -145,14 +171,15 @@ function M.Shadows(line)
 			table.concat(names, " "), M.DEPTHS[M.BASE_DEPTH][1])
 	end
 	M.depth = i
+	M.SaveDepth()
 	if M.active then M.SetCurve(i) end
-	log("shadows %s%s", M.ShadowText(), M.active and "" or " (while the look is off: no effect)")
+	log("shadows %s%s", M.ShadowText(), M.active and "" or (M.on and " (SDR: no effect, kept for HDR)" or " (while the look is off: no effect)"))
 	if M.active then M.LogCurve() end
 end
 
 function M.Status()
-	log("status: %s", M.active and "on" or M.on and "off, no HDR output" or "off (ml_off)")
-	log("  colours %s, shadows %s", M.Look(), M.ShadowText())
+	log("status: %s", M.active and "on" or M.on and "on, SDR: colours only" or "off (ml_off)")
+	log("  colours %s, shadows %s", M.active and M.Look() or M.on and M.sdrLook or "vanilla", M.ShadowText())
 	M.LogCurve()
 	log("  HDR: setting %s, supported %s", tostring(get(HDR)), tostring(hdrSupported()))
 	log("  ml_on | ml_off | ml_shadows")
@@ -171,7 +198,7 @@ function M.Poll()
 		end
 		-- every time: a fast travel or time skip brings the pak's charts back, and watching the clock misses the moment
 		-- (it runs ahead of them while waiting). No measurable frame time.
-		if not M.active then M.SetChart(M.ChartOf("vanilla")) end
+		if not M.active then M.SetChart(M.ChartOf(M.on and M.sdrLook or "vanilla")) end
 	end)
 	if not ok and err ~= M.lastErr then
 		M.lastErr = err
@@ -187,7 +214,7 @@ end
 
 -- timers die when a save is loaded, and the game takes the weather's charts again
 function M:OnGameplayStarted()
-	M.warned = nil
+	if not M.LoadDepth() then M.depth = M.BASE_DEPTH end
 	M.Arm()
 	M.Apply(true)
 end
@@ -197,7 +224,7 @@ M.start0 = M.start0 or tonumber(get(START)) or 0.22
 M.contrast0 = M.contrast0 or tonumber(get(CONTRAST)) or 1
 pcall(UIAction.RegisterEventSystemListener, M, "System", "OnGameplayStarted", "OnGameplayStarted")
 System.AddCCommand("ml", "MoodyLUT.Status()", "MoodyLUT: what is on")
-System.AddCCommand("ml_on", "MoodyLUT.On()", "MoodyLUT: switch the look on (HDR output only)")
+System.AddCCommand("ml_on", "MoodyLUT.On()", "MoodyLUT: switch the look on (SDR: colours only)")
 System.AddCCommand("ml_off", "MoodyLUT.Off()", "MoodyLUT: show the vanilla picture")
 System.AddCCommand("ml_shadows", "MoodyLUT.Shadows('%line')", "MoodyLUT: depth of the shadows: lighter | deeper | <value>")
 log("loaded: base look %s, shadows %s", M.base, M.ShadowText())

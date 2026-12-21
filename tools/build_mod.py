@@ -52,7 +52,7 @@ def build(game, dev=False, path=None):
     van = lutlib.read_vanilla_raw(game)
     charts = make_lut.charts(game, path=path)
     files = {'ml_vanilla': van['lut_02']}
-    files.update(('ml_' + n, lutlib.encode_dds(charts[n])) for n in (charts if dev else [BASE]))
+    files.update(('ml_' + n, lutlib.encode_dds(charts[n])) for n in (charts if dev else [BASE, BASE + '_sdr']))
     files.update((n, lutlib.encode_dds(make_lut.build(lutlib.decode_dds(van[n]), looks[BASE]))) for n in WEATHER_CHARTS)
     os.makedirs(os.path.join(dist, 'Data'), exist_ok=True)
     shutil.copyfile(os.path.join(SRC, 'mod.manifest'), os.path.join(dist, 'mod.manifest'))

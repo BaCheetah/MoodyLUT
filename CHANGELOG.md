@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0
+- **The Colours on SDR Too**: without HDR output MoodyLUT now shows its calm colours at the game's own brightness (a
+  chart made for SDR: no HDR repair, the game's black level). The deep shadows stay HDR only: the game's SDR picture has
+  no curve for them.
+- **Lighter Steps for Brighter Displays**: `ml_shadows` now also goes to 1.20, 1.30 and 1.40, between the game's 1.10 and
+  MoodyLUT's 1.55.
+- **Your Depth Is Kept in the Save**: the shadow depth you pick stays with that save and comes back when you load it.
+
 ## 1.0.0
 First public release. **HDR only, made for OLED displays.** There is no SDR version.
 - **Calm, Realistic Colours**:

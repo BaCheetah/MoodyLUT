@@ -1,7 +1,8 @@
 """Run the MoodyLUT script against a fake game (needs lupa): python -I tools/test_mod.py
 
-Checks what the game cannot show quickly: HDR off at the start, HDR switched while playing, polls while the look
-is off, loads, ml_off / ml_on / ml_shadows, the dev build's commands, and that no console line is longer than 80 columns.
+Checks what the game cannot show quickly: SDR at the start (colours only), HDR switched while playing, polls while the
+look is off, loads, ml_off / ml_on / ml_shadows, the depth kept in the save, the dev build's commands, and that no console
+line is longer than 80 columns.
 """
 import os
 import sys
@@ -24,6 +25,8 @@ System = {
 Game = { HideInfoText = function() end, SendInfoText = function(s) assert(s:match("^%d") and not s:find(" "), s); notes[#notes + 1] = s end }
 Script = { SetTimer = function(ms, f) lastId = (lastId or 0) + 1; timers[#timers + 1] = { lastId, f }; return lastId end,
   KillTimer = function(id) for k, x in ipairs(timers) do if x[1] == id then table.remove(timers, k) return end end end }
+vars = {}
+Variables = { SetGlobal = function(n, v) vars[n] = v end, GetGlobal = function(n) return vars[n] or 0 end }
 UIAction = { RegisterEventSystemListener = function(t, _, _, fn) listener = function() timers = {}; t[fn](t) end end }
 dofile = function(f) if files[f] then return files[f] end error("no file") end
 function tick() local t = timers; timers = {}; for _, x in ipairs(t) do x[2]() end end
@@ -79,16 +82,27 @@ def main():
         check(tag + 'ml_on', (charts(g)[-1], curve(g)), ('photo', LOOK))
         check(tag + 'no warning with HDR', len(g.notes) if not dev else 0, 0)
         for line, want in (('deeper', 1.73), ('deeper', 1.78), ('deeper', 1.84), ('deeper', 1.84), ('1.5', 1.61), ('1.10', 1.1),
-                           ('lighter', 1.1), ('1.55', 1.67), ('nonsense', 1.67), ('', 1.67)):
+                           ('lighter', 1.1), ('deeper', 1.25), ('1.3', 1.37), ('deeper', 1.49), ('1.55', 1.67), ('nonsense', 1.67),
+                           ('', 1.67)):
             g.run('ml_shadows', line)
             check(tag + 'ml_shadows ' + line, curve(g)[0], want)
         n = len(charts(g)); g.run('ml'); g.load_save(); g.load_save(); g.tick()
         check(tag + 'loads do not add up', (curve(g), len(charts(g))), (LOOK, n))
+        g.run('ml_shadows', '1.30'); g.load_save()
+        check(tag + 'depth kept in the save', (curve(g)[0], g.vars['ml_depth']), (1.37, 130))
+        g.vars['ml_depth'] = 0; g.load_save()
+        check(tag + 'save without a depth: the mod value', curve(g)[0], 1.67)
+        g.vars['ml_depth'] = 165; g.load_save()
+        check(tag + 'depth of another save', curve(g)[0], 1.78)
+        g.run('ml_shadows', '1.55')
 
         g.cv['r_HDROutput'] = 0; g.tick(); g.tick(); g.tick()
-        check(tag + 'HDR switched off in game', (charts(g)[-1], curve(g), len(g.notes)), ('vanilla', VANILLA, 1))
+        check(tag + 'HDR switched off in game: SDR colours', (charts(g)[-1], curve(g), len(g.notes)), ('photo_sdr', VANILLA, 1))
         g.run('ml_shadows', 'deeper'); g.run('ml')
         check(tag + 'no curve without HDR', curve(g), VANILLA)
+        g.run('ml_off'); g.tick()
+        check(tag + 'ml_off on SDR: vanilla', (charts(g)[-2:], curve(g)), (['vanilla', 'vanilla'], VANILLA))
+        g.run('ml_on')
         g.run('ml_shadows', '1.55'); g.cv['r_HDROutput'] = 1; g.tick()
         check(tag + 'HDR back on', (charts(g)[-1], curve(g)), ('photo', LOOK))
         n = len(charts(g)); g.tick(); g.tick()
@@ -96,11 +110,13 @@ def main():
 
         rt, g = game(dev, hdr=0)
         g.load_save()
-        check(tag + 'load without HDR', (charts(g), curve(g)), (['vanilla'], VANILLA))
+        check(tag + 'load without HDR: SDR colours', (charts(g), curve(g)), (['photo_sdr'], VANILLA))
         g.tick(); g.tick(); g.tick()
-        check(tag + 'one warning, chart with every poll', (charts(g), len(g.notes)), (['vanilla'] * 4, 1))
+        check(tag + 'one note, chart with every poll', (charts(g), len(g.notes)), (['photo_sdr'] * 4, 1))
+        g.load_save(); g.tick()
+        check(tag + 'no second note after a load', len(g.notes), 1)
         g.run('ml_on')
-        check(tag + 'ml_on without HDR', (charts(g)[-1], curve(g), len(g.notes)), ('vanilla', VANILLA, 2))
+        check(tag + 'ml_on without HDR', (charts(g)[-1], curve(g), len(g.notes)), ('photo_sdr', VANILLA, 2))
         g.cv['r_HDROutput'] = None; g.tick()
         check(tag + 'setting not readable = off', curve(g), VANILLA)
         long = [l for l in g.logs.values() if len(l) > 80]

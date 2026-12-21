@@ -346,3 +346,42 @@ Trigger: user after 1.0.0: the darkening overall is great, some indoor corners f
   - A third pair (02:47, `213921` / `213949`, dark lane by a wall): median 0.00 -> 0.07 nits; even with the potion almost black.
 - So the potion lifts the median about 20x; light sources keep their peak (market: max 576 / 573 nits).
 - Page: the market pair is the seamless split `lut_nighthawk` (left half off, right half on), the oven frame with the potion is `lut_ovens`.
+
+## 28. A first SDR version: `photo_sdr`, lighter depth steps, the depth in the save ✅ model + script test / ❓ on an SDR screen (2026-12-21, night 14, user request)
+User: an SDR version if it can be tested fairly with little effort; "the dark part maybe out"; Page Up / Down steps from 1.10
+to about 1.4 as a feature (console, AutoHotkey for keys), the value kept in the player's save.
+- **Why `photo` cannot go to SDR** (SDR model `hdr_chain.sdr`, grey at scene 0.005 / 0.03 / 0.2): vanilla codes 11.4 / 30.9 / 72.5,
+  the HDR chart 17.1 / 35.5 / 73.3: the HDR repair (gamma 2.2 encoding, black lift) lifts the shadows by up to 50 % on SDR.
+- **`photo_sdr`** = `photo` with `hdr_fix` 0, `dark_sat` 1 and black 3. Black 0 / 2 / 3 / 4 / 5 give grey at 0.005 of 8.5 /
+  10.5 / 11.4 / 12.4 / 13.4 against vanilla 11.4: **black 3 = the game's own shadows exactly** (0.001 to 0.2), so SDR keeps the
+  game's brightness and only the colours change (grass at 0.2: saturation 0.78 -> 0.37, the same calm greens as on HDR).
+- The shadow depth stays HDR only: `r_HDRTonemapping*WH` act in the HDR branch (§21). On SDR the script puts `ml_photo_sdr`
+  over the weather charts with every poll (one chart for all weathers, built on `lut_02`; 1.0.0 put `ml_vanilla` there).
+- SDR previews from tonight's PQ frames (inverted with the `photo` chart and the 1.55 lights-kept curve, then the SDR branch;
+  `notes/sdr_preview.py`, sheets in `notes/sdr/`): medians equal to vanilla within 0.002 in all 12 views. Blind review (Fable,
+  shuffled): `photo_sdr` preferred 3, vanilla 1 (misty morning: "slightly more orange haze"), equal 8; interiors and night
+  "practically identical"; "nothing bothersome on SDR, at most slightly grey grass in drizzle", no banding or crushed blacks.
+- **Depth steps**: 1.20 / 1.30 / 1.40 added between 1.10 and 1.50, lights-kept exponents from the model (the same fit that
+  gives the list of §22 exactly): ShadowWH 1.25 / 1.37 / 1.49 (steps 0.15 / 0.27 / 0.39). Base 1.55 unchanged.
+- **Depth in the save**: script global `ml_depth` = value x 100 (155), read at every load; a save without it gets 1.55
+  (the save mechanism of MoodyWeather FINDINGS §23). Script test 83 checks (`tools/test_mod.py`).
+- **In game with HDR on** (2026-12-21 10:08, MoodyBot `notes/night14/lut_check.py`, build installed): loaded, `ml_shadows`
+  1.20 / 1.30 / 1.40 / 1.55 set ShadowWH 1.250 / 1.370 / 1.490 / 1.670 exactly, `Variables.GetGlobal("ml_depth")` = 155, the chart
+  `ml_photo_sdr` loads by command (no error or missing-texture line, picture not pink; through the HDR branch it reads a little
+  lifted, as expected), `ml_on` brings `photo` back. HDR behaviour as in 1.0.0.
+- Not seen yet: the SDR picture on a real SDR screen (HDR off in the game menu: a user setting, not switched by the bot), and the
+  depth coming back from a real save (the bot never saves).
+- **User on SDR (2026-12-21 18:40, OLED with HDR off, playing)**: shadows OK; the greens too pale. On HDR the darker
+  shadow round every leaf makes the green read stronger (the look was tuned with it), SDR lacks that.
+  Model (`hdr_chain`, a leaf sRGB 70/100/40 at scene 0.03 / 0.1 / 0.3 / 1.0, saturation = Oklab C / L of the shown
+  colour): HDR `photo` at 1.55 0.103 / 0.095 / 0.096 / 0.092; `photo_sdr` (green 0.38, green_low 0.30) 0.056 / 0.077 /
+  0.074 / 0.070, i.e. about 20 % paler, 45 % in the darkest leaves. Candidates (`notes/sdr_green_looks.json`, dev build
+  `--looks`): green / green_low 0.50 / 0.40 = 0.064 / 0.088 / 0.086 / 0.085; **0.62 / 0.50 = 0.072 / 0.099 / 0.099 / 0.100
+  (matches HDR from scene 0.1 up)**; 0.75 / 0.60 = 0.080 / 0.109 / 0.112 / 0.115. Dev mod: a look named `*_sdr*` picked
+  with `mld` becomes the SDR chart (`moodylut_dev.lua`, dev only). Live pick by the user pending.
+- **User pick (2026-12-21 18:56, live with `mld`, HDR off)**: `g62` fits best, `g75` already too colourful (partly the
+  scene), the old 0.38 looked OK in another scene; "62 is the win for SDR". Adopted: `photo_sdr` green 0.62,
+  green_low 0.5 (`src/looks.json`), 83 script checks pass, unreleased build `b87e5edc` (zip
+  `MoodyLUT-1.0.0-unreleased.zip`), to be installed with the game closed; the 1.0.0 zip untouched.
+- MoodyLight review clips (MoodyLight FINDINGS §22, 2026-12-21): the new `ml_shadows 1.40` alone was the user's best pick
+  in 5 of 13 inside views by day (game depth 1.55: 3), with the light shader in 2 more: the lighter steps are wanted.

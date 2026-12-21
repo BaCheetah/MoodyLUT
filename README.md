@@ -5,16 +5,16 @@
 <p align="center"><img src="docs/img/lut_banner.jpg" alt="MoodyLUT for Kingdom Come: Deliverance II"></p>
 
 **The same game, with the neon wiped off.**<br>
-HDR only · Made for OLED · Calm greens · Deep nights · Golden fire
+Made for HDR OLED · Colours on SDR too · Calm greens · Deep nights · Golden fire
 
 [**Download on Nexus Mods**](https://www.nexusmods.com/kingdomcomedeliverance2/mods/4188) · [Before you download](#before-you-download) · [Install](#install) · [Changelog](CHANGELOG.md)
 
 > [!CAUTION]
 > **Does it fit your display?**
 >
-> - **You need HDR, switched on in Windows and in the game.** There is no SDR version: I have not tested one properly, and releasing it like that would not be fair. Without HDR the mod switches itself off.
+> - **The deep nights need HDR,** switched on in Windows and in the game. **On SDR you get the colours only:** the same calm look at the game's own brightness, the shadows stay as in the game. SDR was tested on the same OLED with HDR switched off, not on an SDR monitor.
 > - **Made on and for an OLED.** Nights go down to black. On IPS or VA displays it is untested: dark places are likely to turn into a black or grey area without detail.
-> - **The pictures marked HDR are real HDR.** Open this page in Chrome or Edge on an HDR display to see the glow. Everywhere else they are normal pictures that show the colours, not the depth.
+> - **The pictures show the HDR version, and those marked HDR are real HDR.** Open this page in Chrome or Edge on an HDR display to see the glow. Everywhere else they are normal pictures that show the colours, not the depth.
 
 ## What you will see
 
@@ -40,6 +40,9 @@ On HDR output the game makes dark colours up to twice as saturated. That is corr
 
 <p align="center"><img src="docs/img/lut_village.jpg" alt="Clean shadows"></p>
 <p align="center"><sub>A village in the morning sun. HDR.</sub></p>
+
+### The colours on SDR too
+No HDR display? **You still get the calm colours,** at the game's own brightness. The greens are tuned for SDR, because the deep leaf shadows that carry them on HDR are missing there. **New in 1.1.0.**
 
 <details>
 <summary><b>7 more pictures in real HDR.</b></summary>
@@ -71,21 +74,21 @@ On HDR output the game makes dark colours up to twice as saturated. That is corr
 
 > [!WARNING]
 > - **One colour mod at a time.** Does not work together with mods that replace the game's weather colour charts or set its HDR tone curve.
-> - **Too dark for you?** Check the game's own brightness settings first, then type `ml_shadows lighter` in the console.
+> - **Too dark for you?** Check the game's own brightness settings first, then type `ml_shadows lighter` in the console. Since 1.1.0 there are three lighter steps (1.20, 1.30, 1.40), and the step you pick is kept in your save.
 > - **A few quest scenes** use a weather without a colour chart. In them the colours are the game's own; the deep shadows stay.
-> - **Tested on one display:** an OLED with HDR10 and about 520 nits, NVIDIA RTX 5070 Ti, 2560 × 1440, game 1.5.
+> - **Tested on one display:** an OLED with HDR10 and about 520 nits (SDR: the same OLED with HDR off), NVIDIA RTX 5070 Ti, 2560 × 1440, game 1.5.
 
 Works with mods that change rain, clouds, sky or weather, and with regular `Mods` folder mods.
 
 ## Install
 
-1. Switch on HDR in Windows and in the game's settings.
+1. For the deep nights switch on HDR in Windows and in the game's settings. On SDR nothing needs to be set.
 2. **Extract the zip into your game folder**, the one that contains `Bin`, `Data` and `Mods`. Everything lands in `Mods\moodylut`.
 3. **Open `Mods\mod_order.txt` in Notepad** (create it if it does not exist), add this line and save:
    ```
    moodylut
    ```
-4. **Start the game with HDR on and load a save.** 
+4. **Start the game and load a save.** 
 
 > [!TIP]
 > Not sure it runs? Open the console with `~` and type `ml`.
@@ -93,7 +96,7 @@ Works with mods that change rain, clouds, sky or weather, and with regular `Mods
 <details>
 <summary><b>Uninstall and update</b></summary>
 
-- **Uninstall:** Delete the folder `Mods\moodylut` and remove its line from `Mods\mod_order.txt`. Nothing is written into your settings or saves, so you can add or remove it at any time.
+- **Uninstall:** Delete the folder `Mods\moodylut` and remove its line from `Mods\mod_order.txt`. Nothing is written into your settings. Your saves keep one number, the shadow step you picked, which the game ignores without the mod. So you can add or remove it at any time.
 - **Updating:** extract the new zip over the old one, the line in `mod_order.txt` stays.
 
 </details>
@@ -108,14 +111,15 @@ Optional. Open it with `~`.
 | `ml_off / ml_on` | the vanilla picture / the look again, handy for comparing |
 | `ml_shadows lighter` | one step lighter shadows |
 | `ml_shadows deeper` | one step deeper shadows |
-| `ml_shadows <value>` | a fixed step: 1.10 (as in the game), 1.50, 1.55 (MoodyLUT), 1.60, 1.65, 1.70 |
+| `ml_shadows <value>` | a fixed step: 1.10 (as in the game), 1.20, 1.30, 1.40, 1.50, 1.55 (MoodyLUT), 1.60, 1.65, 1.70 |
 
-These switches last until you quit the game. The mod logs to `kcd.log` with the tag `[MoodyLUT]`.
+The shadow step is kept in your save (HDR only; on SDR it waits for HDR). `ml_off` / `ml_on` last until you quit the game. The mod logs to `kcd.log` with the tag `[MoodyLUT]`.
 
 ## The full list
 
 **How it works**
 - It swaps the game's own weather colour charts and sets three values of its HDR tone curve.
+- On SDR it puts one chart made for SDR over them: the same colours without the HDR repair, the game's own black.
 - The look stays on through weather changes and fast travel.
 - No extra render pass (frame time not benchmarked), no `-devmode`, no helper mods, no graphics settings touched.
 - If HDR is on in the game but off in Windows, the mod cannot tell. Switch on both.

@@ -6,7 +6,7 @@ do
 	local M = MoodyLUT
 	local IN_FILE = "moodylut_in.lua"
 	local POLL_MS = 1000
-	local PLAIN = { 0, 0.40, 0.45, 0.50, 0.55, 0.60 }      -- steps of DEPTHS without "lights kept"
+	local PLAIN = { 0, 0.10, 0.20, 0.30, 0.40, 0.45, 0.50, 0.55, 0.60 }      -- steps of DEPTHS without "lights kept"
 	M.looks = MoodyLUT_LOOKS or {}
 	M.look = M.look or 0        -- 0 = the base look
 	M.last = M.last or 1        -- look "ab" compares with; 1 = vanilla
@@ -29,6 +29,9 @@ do
 		if i ~= 0 and not M.looks[i] then return M.log("no look %s", tostring(i)) end
 		M.look, M.on = i, true
 		if i ~= 0 then M.last = i end
+		-- a candidate SDR look (name with "_sdr") becomes the chart shown on SDR output; 0 gives the base's SDR look back
+		M.sdrDefault = M.sdrDefault or M.sdrLook
+		M.sdrLook = name(i):find("_sdr", 1, true) and name(i) or M.sdrDefault
 		M.Apply()
 		M.say(i .. " " .. name(i))
 	end
