@@ -385,3 +385,18 @@ to about 1.4 as a feature (console, AutoHotkey for keys), the value kept in the 
   `MoodyLUT-1.0.0-unreleased.zip`), to be installed with the game closed; the 1.0.0 zip untouched.
 - MoodyLight review clips (MoodyLight FINDINGS §22, 2026-12-21): the new `ml_shadows 1.40` alone was the user's best pick
   in 5 of 13 inside views by day (game depth 1.55: 3), with the light shader in 2 more: the lighter steps are wanted.
+
+## 29. `ml_off` is not a clean vanilla half for the showcase tool (2026-12-23, night 16, MoodyLUT 1.1.0, HDR, files of the render)
+- The first vanilla halves of the A/B shots were taken with `ml_off` before the shot. The log said "look off", the curve was vanilla, but the colours of `photo` stayed: grass at
+  Suchdol R 71 G 72 B 44 nits (vanilla of 2026-12-11 without the mod: 78 / 83 / 35; Moody 77 / 78 / 47), oak meadow G / R 1.11 (vanilla 1.40, Moody 1.16).
+- Likely cause (not tested apart): the tool holds the weather with `BlendTimeOfDay` every 1.5 s, each call brings the pak's charts back (§25), the mod's poll puts `ml_vanilla` over them only
+  every 5 s. In normal play weather changes once and the next poll corrects it.
+- Rule: a vanilla half needs the mod's folder out of `Mods\` (the halves were taken again that way).
+
+## 30. The 5 s poll can die at a load (2026-12-23, in game, 1.1.0) ❗ open, small
+- With ten Lua mods loaded (dev mods too) MoodyLUT's timer had id 6 from the load on and never moved: the poll was dead. Script timer ids start again at 1 on a load, and a mod that kills
+  its old id in `OnGameplayStarted` hits another mod's new timer. After MoodyShot and MoodyLight's play build stopped doing that, the poll ran again in the next session.
+  So it needs a second mod with such a kill; the released Moody mods carry the pattern themselves (`M.Arm`, MoodyWeather `startTimer`).
+- Effect: none with HDR on. With HDR off or after `ml_off` the pak's charts would stay after a fast travel, a wait or a weather change (§25), and an HDR switch in the menu
+  would not be noticed.
+- Fix for the next version: forget the old id instead of killing it, and look a few seconds after the load whether the poll runs.
