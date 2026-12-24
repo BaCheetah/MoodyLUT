@@ -393,10 +393,49 @@ to about 1.4 as a feature (console, AutoHotkey for keys), the value kept in the 
   every 5 s. In normal play weather changes once and the next poll corrects it.
 - Rule: a vanilla half needs the mod's folder out of `Mods\` (the halves were taken again that way).
 
-## 30. The 5 s poll can die at a load (2026-12-23, in game, 1.1.0) ❗ open, small
+## 30. The 5 s poll can die at a load (2026-12-23, in game, 1.1.0) ✅ fixed in 1.2.0 (script test)
 - With ten Lua mods loaded (dev mods too) MoodyLUT's timer had id 6 from the load on and never moved: the poll was dead. Script timer ids start again at 1 on a load, and a mod that kills
   its old id in `OnGameplayStarted` hits another mod's new timer. After MoodyShot and MoodyLight's play build stopped doing that, the poll ran again in the next session.
   So it needs a second mod with such a kill; the released Moody mods carry the pattern themselves (`M.Arm`, MoodyWeather `startTimer`).
 - Effect: none with HDR on. With HDR off or after `ml_off` the pak's charts would stay after a fast travel, a wait or a weather change (§25), and an HDR switch in the menu
   would not be noticed.
-- Fix for the next version: forget the old id instead of killing it, and look a few seconds after the load whether the poll runs.
+- Fix in 1.2.0 (2026-12-24): no `KillTimer` any more, every timer belongs to one load (`M.gen`) and does nothing afterwards; 8 and 13 s after a load the script looks whether the
+  poll has run and starts it again (log line `timer lost, started again`). Script tests with a stolen timer: 1.1.0 stays dead, 1.2.0 goes on with one poll. In game (23:47, the user,
+  one load): `status: on`, no lost timer; the stolen timer itself was not provoked there.
+
+## 31. Greener steps for players who find our greens too pale ✅ model / ❓ in game (2026-12-24, player feedback on Nexus, `notes/green_2026-12-24/`)
+- Feedback: vanilla vegetation too vivid, ours too washed out, wanted "halfway"; the nights "look perfect on an OLED". The player's output
+  (HDR or SDR) and version are not known. User decision: `photo` stays the main look, a greener choice comes on top.
+- Measured on HDR frames of the showcase (inverted with the chart and curve they were taken with, median Oklab C / L of foliage, hue 100-160):
+  by day `photo` keeps about 55 % of vanilla's green (Suchdol meadow 0.073 against 0.132 dim and 0.121 lit, Zdar 0.053 / 0.108, rain under the oak 0.086 / 0.166).
+  Check: the Moody and the vanilla recording of Suchdol give the same numbers within 0.004.
+- **New look field `green_night`** (`tools/make_lut.py`; missing = `green_low`, all present looks stay byte-identical): greens below chart input 0.14
+  keep the old factor, from 0.27 on the new ones apply. Without it a greener `green_low` also colours moonlit woods (28 % of the way at step 50).
+- Steps = share of the way from our green back to vanilla (day scenes 24-26 / 48-51 / 73-77 % before rounding, rain and dusk 19-26 / 38-50 / 55-76, both night scenes 0):
+
+  | step | HDR `green` / `green_low` | SDR `green` / `green_low` |
+  |---|---|---|
+  | ours | 0.38 / 0.30 | 0.62 / 0.50 |
+  | 25 | 0.56 / 0.55 | 0.75 / 0.75 |
+  | **50** | **0.75 / 0.80** | **0.90 / 1.00** |
+  | 75 | 0.95 / 1.05 | 1.05 / 1.15 |
+
+  `green_night` stays 0.30 (HDR) / 0.50 (SDR). Factors near 1 are not yet vanilla: `sat` 0.93, the shadow repair and the removed green tint also calm.
+- **Built as a file of its own** (user, 2026-12-24): `build_mod.py --variant Green` = step 50 as looks `photo_green` / `photo_green_sdr`, zip
+  `MoodyLUT-1.1.0-Green.zip` (the pak hash changes with every build, the contents do not). Not a console switch: with HDR a chart set by command covers the chart of a dream (§25).
+  Checked: greys and the darkest inputs equal the main version, largest change 60 of 255 in neon yellow-green; the main build still equals the
+  released 1.1.0 file by file; 88 script checks.
+- **First look in game** (2026-12-24 23:02-23:04, HDR, OBS stills, tour build with both looks): village edge and meadow at noon clearly greener than the main
+  look, wood and sky the same; at the night stop both looks give the same picture. Rain and dusk not seen, no verdict of the user yet.
+  Tour: MoodyBot `showcase/green_tour.toml` (six stops, time stands still, F7 = green or main), build `notes/green_2026-12-24/build_tour.py`.
+- **User's verdict after the compare tour** (2026-12-24 23:14, HDR OLED, all six stops, MoodyBot FINDINGS 53): in the direct comparison the "washed out" call
+  is understandable; the main look may get "a very little" stronger greens; step 50 is already too strong for the user but may be released as its own
+  file; at night no difference at all.
+- Candidates for the main look (HDR; share of the way to vanilla by day, saturation of noon foliage against today's 0.067): `green` / `green_low` 0.45 / 0.41 = 11 %, 0.072;
+  **0.48 / 0.45 = 14-16 %, 0.074 (+10 %)**; 0.52 / 0.50 = 20 %, 0.077 (+15 %); step 50 = 0.092. Night 0 in all. SDR stays: its greens are at 0.62 / 0.50 since the
+  user's live pick (section 28) and keep 67 % of vanilla by day, HDR 57 %. Mini tour ready: `build_tour.py plus`, MoodyBot `showcase/plus_tour.toml` (F7 = 0.48 against today, F6 also 0.52).
+- **Main look changed** (2026-12-24 23:42): after a fine tour (main, +3, 5, 7, 10, 12, 15 %, `build_ladder.py`, MoodyBot `showcase/fine_tour.toml`) the user picked
+  **+10 %**: `photo` = `green` 0.474, `green_low` 0.435, `green_night` 0.30. The log agrees: 107 s on +10 against 5-18 s on every other step, back on it at
+  each stop (noon, morning, rain, dusk). The night was not visited this time, its greens are unchanged by the model. Before: `photo_v4`. `photo_sdr` stays.
+- Steps 25 and 75 seen as a sheet only (`green_steps.jpg`). Open: the look in game, a forest at noon, and whether the step at dusk is smooth. Looks for the dev build:
+  `python -I tools/build_mod.py --dev --looks notes/green_2026-12-24/looks.json`, then `mld photo_green50`.

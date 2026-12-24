@@ -5,11 +5,23 @@
  },
  "photo": {
   "title": "from the user's survey: calm greens, calm skin and wood, warm fire",
-  "hdr_fix": 1.0, "black": 2, "tint": 0.0, "sat": 0.93, "green": 0.38, "blue": 0.98, "dark_sat": 0.85, "dark_warm": 0.0, "fire_hue": 16, "warmth": 0.003, "green_low": 0.3, "blue_low": 0.87, "blue_hue": -8, "warm": 0.88, "warm_hue": -3, "mist": 0.3
+  "hdr_fix": 1.0, "black": 2, "tint": 0.0, "sat": 0.93, "green": 0.474, "blue": 0.98, "dark_sat": 0.85, "dark_warm": 0.0, "fire_hue": 16, "warmth": 0.003, "green_low": 0.435, "green_night": 0.3, "blue_low": 0.87, "blue_hue": -8, "warm": 0.88, "warm_hue": -3, "mist": 0.3
  },
  "photo_sdr": {
   "title": "photo for SDR output: the same colours, the game's brightness (no gamma 2.2 encoding, vanilla black 3, no dark calming; greens 0.62 / 0.5 for the leaf shadows SDR lacks, user pick 2026-12-21)",
   "hdr_fix": 0.0, "black": 3, "tint": 0.0, "sat": 0.93, "green": 0.62, "blue": 0.98, "dark_sat": 1.0, "dark_warm": 0.0, "fire_hue": 16, "warmth": 0.003, "green_low": 0.5, "blue_low": 0.87, "blue_hue": -8, "warm": 0.88, "warm_hue": -3, "mist": 0.3
+ },
+ "photo_green": {
+  "title": "photo with the greens half of the way back to vanilla, nights unchanged (own file 'Green', findings 31)",
+  "hdr_fix": 1.0, "black": 2, "tint": 0.0, "sat": 0.93, "green": 0.75, "blue": 0.98, "dark_sat": 0.85, "dark_warm": 0.0, "fire_hue": 16, "warmth": 0.003, "green_low": 0.8, "green_night": 0.3, "blue_low": 0.87, "blue_hue": -8, "warm": 0.88, "warm_hue": -3, "mist": 0.3
+ },
+ "photo_green_sdr": {
+  "title": "photo_green for SDR output",
+  "hdr_fix": 0.0, "black": 3, "tint": 0.0, "sat": 0.93, "green": 0.9, "blue": 0.98, "dark_sat": 1.0, "dark_warm": 0.0, "fire_hue": 16, "warmth": 0.003, "green_low": 1.0, "green_night": 0.5, "blue_low": 0.87, "blue_hue": -8, "warm": 0.88, "warm_hue": -3, "mist": 0.3
+ },
+ "photo_v4": {
+  "title": "photo of 1.0.0 and 1.1.0, before the slightly stronger greens",
+  "hdr_fix": 1.0, "black": 2, "tint": 0.0, "sat": 0.93, "green": 0.38, "blue": 0.98, "dark_sat": 0.85, "dark_warm": 0.0, "fire_hue": 16, "warmth": 0.003, "green_low": 0.3, "blue_low": 0.87, "blue_hue": -8, "warm": 0.88, "warm_hue": -3, "mist": 0.3
  },
  "photo_v3": {
   "title": "photo before the calmer mist",

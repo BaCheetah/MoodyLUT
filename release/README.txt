@@ -25,6 +25,11 @@ INSTALL
   4. Start the game and load a save.
   Not sure it runs? Open the console with ~ and type ml.
 
+TWO FILES
+---------
+  - Main file: calm greens, the look I play with
+  - Green: the same mod with greener grass and leaves. Take one of the two, not both
+
 GOOD TO KNOW
 ------------
   - One colour mod at a time. Does not work together with mods that replace the game's
@@ -47,7 +52,8 @@ UNINSTALL
 
 UPDATE
 ------
-  - Updating: extract the new zip over the old one, the line in mod_order.txt stays.
+  - Updating or switching files: extract the new zip over the old one, the line in
+    mod_order.txt stays.
 
 CONSOLE (optional, open it with ~)
 ----------------------------------

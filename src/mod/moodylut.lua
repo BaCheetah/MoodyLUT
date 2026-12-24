@@ -186,7 +186,7 @@ function M.Status()
 end
 
 function M.Poll()
-	M.timer = nil
+	M.polls = (M.polls or 0) + 1
 	local ok, err = pcall(function()
 		if M.Hdr() ~= M.hdr then
 			M.Apply()
@@ -207,15 +207,29 @@ function M.Poll()
 	M.Arm()
 end
 
-function M.Arm()
-	if M.timer then pcall(Script.KillTimer, M.timer) end
-	M.timer = Script.SetTimer(POLL_MS, M.Poll)
+-- A timer belongs to one load (M.gen) and does nothing once that is over. It is never killed: timer ids start again at 1
+-- on a load, so an old id can be the new timer of another mod.
+local function later(ms, fn)
+	local gen = M.gen
+	Script.SetTimer(ms, function() if gen == M.gen then fn() end end)
 end
+
+function M.Arm() later(POLL_MS, M.Poll) end
 
 -- timers die when a save is loaded, and the game takes the weather's charts again
 function M:OnGameplayStarted()
 	if not M.LoadDepth() then M.depth = M.BASE_DEPTH end
+	M.gen, M.polls = (M.gen or 0) + 1, 0
 	M.Arm()
+	-- another mod may have killed the new poll by its number (two looks: the first one can be hit as well)
+	for _, ms in ipairs({ 8000, 13000 }) do
+		later(ms, function()
+			if M.polls > 0 then return end
+			log("timer lost, started again")
+			M.gen = M.gen + 1
+			M.Arm()
+		end)
+	end
 	M.Apply(true)
 end
 

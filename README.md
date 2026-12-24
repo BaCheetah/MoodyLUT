@@ -21,7 +21,7 @@ Made for HDR OLED · Colours on SDR too · Calm greens · Deep nights · Golden 
 MoodyLUT is a colour look that stays close to the game's own picture and takes back what shouts. **No ReShade needed:** it works through the game's own colour charts.
 
 ### Summer instead of neon
-Meadows, hedges and forests calm down. Skin, wood and stone look natural, fire stays golden, blue skies stay blue.
+Meadows, hedges and forests calm down. Skin, wood and stone look natural, fire stays golden, blue skies stay blue. **Like your greens stronger?** Take the *Green* file: halfway between the game and MoodyLUT, with the same nights.
 
 <p align="center"><img src="docs/img/lut_colours.jpg" alt="Summer instead of neon"></p>
 <p align="center"><sub>Same moment, look off and on.</sub></p>
@@ -42,7 +42,7 @@ On HDR output the game makes dark colours up to twice as saturated. That is corr
 <p align="center"><sub>A village in the morning sun. HDR.</sub></p>
 
 ### The colours on SDR too
-No HDR display? **You still get the calm colours,** at the game's own brightness. The greens are tuned for SDR, because the deep leaf shadows that carry them on HDR are missing there. **New in 1.1.0.**
+No HDR display? **You still get the calm colours,** at the game's own brightness. The greens are tuned for SDR, because the deep leaf shadows that carry them on HDR are missing there.
 
 <details>
 <summary><b>7 more pictures in real HDR.</b></summary>
@@ -82,6 +82,11 @@ Works with mods that change rain, clouds, sky or weather, and with regular `Mods
 
 ## Install
 
+| File | What it does |
+|---|---|
+| **Main file** | calm greens, the look I play with |
+| **Green** | the same mod with greener grass and leaves. Take one of the two, not both |
+
 1. For the deep nights switch on HDR in Windows and in the game's settings. On SDR nothing needs to be set.
 2. **Extract the zip into your game folder**, the one that contains `Bin`, `Data` and `Mods`. Everything lands in `Mods\moodylut`.
 3. **Open `Mods\mod_order.txt` in Notepad** (create it if it does not exist), add this line and save:
@@ -97,7 +102,7 @@ Works with mods that change rain, clouds, sky or weather, and with regular `Mods
 <summary><b>Uninstall and update</b></summary>
 
 - **Uninstall:** Delete the folder `Mods\moodylut` and remove its line from `Mods\mod_order.txt`. Nothing is written into your settings. Your saves keep one number, the shadow step you picked, which the game ignores without the mod. So you can add or remove it at any time.
-- **Updating:** extract the new zip over the old one, the line in `mod_order.txt` stays.
+- **Updating or switching files:** extract the new zip over the old one, the line in `mod_order.txt` stays.
 
 </details>
 

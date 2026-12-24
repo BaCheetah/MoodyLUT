@@ -78,7 +78,6 @@ do
 	end
 
 	function M.PollKeys()
-		M.keyTimer = nil
 		local id, cmd = inbox()
 		if id and id ~= M.lastId then
 			M.lastId = id
@@ -89,8 +88,9 @@ do
 	end
 
 	function M.ArmKeys()
-		if M.keyTimer then pcall(Script.KillTimer, M.keyTimer) end
-		M.keyTimer = Script.SetTimer(POLL_MS, M.PollKeys)
+		local gen = {}
+		M.keyGen = gen          -- never kill the old timer: after a load its id belongs to another mod
+		Script.SetTimer(POLL_MS, function() if M.keyGen == gen then M.PollKeys() end end)
 	end
 
 	local started = M.OnGameplayStarted

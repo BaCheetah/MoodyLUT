@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0
+- **Slightly Fresher Greens**: with HDR, grass and leaves keep about 10 % more colour by day than before. Nights look exactly the same, SDR is unchanged.
+- **New: MoodyLUT Green**: a second file for players who like their greens stronger, halfway between the game and MoodyLUT 1.1.0. Same nights, same everything else. Install one of the two.
+- **Steadier with Other Mods**: after loading a save another mod could stop MoodyLUT's own check by accident. On SDR, or with the look switched off, the wrong colours could then stay after a fast travel. MoodyLUT now notices and carries on.
+
 ## 1.1.0
 - **The Colours on SDR Too**: without HDR output MoodyLUT now shows its calm colours at the game's own brightness (a
   chart made for SDR: no HDR repair, the game's black level). The deep shadows stay HDR only: the game's SDR picture has

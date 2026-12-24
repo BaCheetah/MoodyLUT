@@ -24,7 +24,7 @@ System = {
 }
 Game = { HideInfoText = function() end, SendInfoText = function(s) assert(s:match("^%d") and not s:find(" "), s); notes[#notes + 1] = s end }
 Script = { SetTimer = function(ms, f) lastId = (lastId or 0) + 1; timers[#timers + 1] = { lastId, f }; return lastId end,
-  KillTimer = function(id) for k, x in ipairs(timers) do if x[1] == id then table.remove(timers, k) return end end end }
+  KillTimer = function(id) kills = (kills or 0) + 1; for k, x in ipairs(timers) do if x[1] == id then table.remove(timers, k) return end end end }
 vars = {}
 Variables = { SetGlobal = function(n, v) vars[n] = v end, GetGlobal = function(n) return vars[n] or 0 end }
 UIAction = { RegisterEventSystemListener = function(t, _, _, fn) listener = function() timers = {}; t[fn](t) end end }
@@ -35,13 +35,13 @@ function load_save() listener() end
 '''
 
 
-def game(dev=False, hdr=1):
+def game(dev=False, hdr=1, base=build_mod.BASE):
     from lupa import luajit21
     rt = luajit21.LuaRuntime()
     rt.execute(FAKE)
     g = rt.globals()
     g.cv['r_HDROutput'] = hdr
-    rt.execute(build_mod.lua(make_lut.looks(), dev))
+    rt.execute(build_mod.lua(make_lut.looks(), dev, base))
     return rt, g
 
 
@@ -124,6 +124,23 @@ def main():
         check(tag + 'errors', [l for l in g.logs.values() if 'error' in l], [])
         check(tag + 'dev parts', ('mld' in list(g.cmds.keys()), 'moodylut_in' in build_mod.lua(make_lut.looks(), dev)), (dev, dev))
 
+    for dev in (False, True):
+        for stolen in ((1,), (1, 2)):       # another mod kills our new poll by its number, in the worst case the first look too
+            rt, g = game(dev, hdr=0)
+            g.load_save()
+            keys = 1 if dev else 0          # the dev build arms its key timer first
+            for i in reversed(stolen):
+                rt.execute('table.remove(timers, %d)' % (i + keys))
+            n = len(charts(g)); g.tick(); lost = [l for l in g.logs.values() if 'timer lost' in l]
+            check('stolen timer %s: noticed once' % (stolen,), len(lost), 1)
+            g.tick(); g.tick()
+            check('stolen timer %s: one poll runs again' % (stolen,), len(charts(g)) - n, 2)
+        check('never kills a timer', g.kills or 0, 0)
+    rt, g = game()
+    g.load_save(); rt.execute('old = timers'); g.load_save()
+    rt.execute('for _, x in ipairs(old) do x[2]() end')     # should timers of the last load still fire
+    check('timers of the load before do nothing', (charts(g), len(list(g.timers.values()))), ([], 3))
+
     rt, g = game(True)
     g.load_save()
     g.files['moodylut_in.lua'] = rt.table_from(['1', 'ab']); g.tick()
@@ -136,6 +153,17 @@ def main():
     check('a look that is not in the pak charts is set again on a load', (charts(g)[-1], len(charts(g))), ('photo_v3', 4))
     g.run('mld', 'lights')
     check('lights off', curve(g), (1.55, 0.22, 1))
+    looks = make_lut.looks()
+    for name, (base, _) in build_mod.VARIANTS.items():
+        check(name + ': look and SDR partner exist', (base in looks, base + '_sdr' in looks), (True, True))
+        rt, g = game(base=base)
+        g.load_save(); g.tick()
+        check(name + ': load with HDR, the pak shows the look', (charts(g), curve(g)), ([], LOOK))
+        g.run('ml_off'); g.run('ml_on')
+        check(name + ': off and on', charts(g), ['vanilla', base])
+        g.cv['r_HDROutput'] = 0; g.tick()
+        check(name + ': SDR colours', charts(g)[-1], base + '_sdr')
+        check(name + ': line length', [l for l in g.logs.values() if len(l) > 80], [])
     print('ok: %d checks' % count)
 
 

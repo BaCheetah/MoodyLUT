@@ -13,6 +13,7 @@ Look fields (missing = neutral):
   green     extra factor on foliage greens (hue 120; ends before the yellows, or fire light turns pink)
   fire_hue  degrees towards yellow for dark fire-coloured hues (undoes the pink shift of calm, dark colours)
   green_low the same for dimmer greens (chart input below ~75: grey days, shade); missing = green
+  green_night the same for the darkest greens (night, below ~0.4 nits); missing = green_low
   blue      extra factor on sky blues
   blue_low  the same for dark blues (moonlight); missing = blue
   blue_hue  degrees for bright sky blues, negative = towards turquoise
@@ -39,10 +40,11 @@ import lutlib  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FIELDS = {"title", "hdr_fix", "black", "tint", "sat", "dark_sat", "green", "knee", "dark_warm", "blue", "fire_hue",
-          "green_low", "blue_low", "blue_hue", "mist", "warm", "warm_hue",
+          "green_low", "green_night", "blue_low", "blue_hue", "mist", "warm", "warm_hue",
           "warmth"}
 
 
+NIGHT_GREEN = 0.14, 0.27     # chart input where green_night ends: moonlit leaves below, a rainy day above
 MIST = (225, 45), (0.34, 0.52), (0.92, 1.00)     # hue and width; chart input where it fades in (night stays) and out (day sky stays)
 
 
@@ -82,6 +84,8 @@ def build(base: np.ndarray, look: dict) -> np.ndarray:
     green = look.get("green", 1.0)
     low = look.get("green_low", green)
     green = low + (green - low) * smooth(bright, 0.30, 0.55)
+    night = look.get("green_night", low)
+    green = night + (green - night) * smooth(bright, *NIGHT_GREEN)
     gain *= 1 - (1 - look.get("warm", 1.0)) * near(55, 40)
     gain *= 1 - (1 - green) * np.where(hue < 120, near(120, 18), near(120, 36))
     blue = look.get("blue", 1.0)

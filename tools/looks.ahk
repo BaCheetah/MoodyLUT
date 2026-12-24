@@ -11,6 +11,16 @@ if !FileExist(game "\Data\pak.cfg") {
     ExitApp()
 }
 
+gameSeen := false
+SetTimer(watchGame, 3000)
+watchGame() {   ; the keys end with the game
+    global gameSeen
+    if ProcessExist("KingdomCome.exe")
+        gameSeen := true
+    else if gameSeen
+        ExitApp()
+}
+
 send_(cmd) {
     path := game "\moodylut_in.lua"
     try FileDelete(path ".tmp")
