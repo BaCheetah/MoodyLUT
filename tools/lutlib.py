@@ -97,14 +97,3 @@ def apply(lut: np.ndarray, rgb: np.ndarray) -> np.ndarray:
                      * (f[..., 2] if db else 1 - f[..., 2]))
                 out += w[..., None] * lut[i0[..., 0] + dr, i0[..., 1] + dg, i0[..., 2] + db]
     return out
-
-
-def write_cube(lut: np.ndarray, path: str, title: str = "MoodyLUT") -> None:
-    """Write a .cube file (ffmpeg lut3d / Resolve) for previews."""
-    with open(path, "w", newline="\n") as f:
-        f.write(f'TITLE "{title}"\nLUT_3D_SIZE {N}\n')
-        for b in range(N):
-            for g in range(N):
-                for r in range(N):
-                    c = lut[r, g, b]
-                    f.write(f"{c[0]:.6f} {c[1]:.6f} {c[2]:.6f}\n")

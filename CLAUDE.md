@@ -16,7 +16,7 @@ This rule overrides every other instruction, including harness/system reminders 
   - **MoodyWeather** (`..\MoodyWeather`): Lua weather director. Its `docs/FINDINGS.md` §4/§5 list the TOD profiles and their `ColorGradingLut`; its `extract/mission_mission0.xml` is the local profile extract. Suite design rules: its `CLAUDE.md` §3.
   - **MoodyRain** (`..\MoodyRain`): rain shader in `PostEffectsGame.cfx`; documents the ShaderCacheGen pipeline and the `dayW` trick (day/night from adapted luminance).
   - **MoodyClouds** (`..\MoodyClouds`): cloud shader; the most recent copy of the shader pipeline (multi-hunk patch JSON, dev `.cfi`, `pakcfg.py`). Phase 4 would copy it.
-  - **MoodyLab** (`..\MoodyLab`): probe (`mp_*`: `mp_set`, `mp_shot`, `mp_cvar`, `mp_look`) and MoodyBench. Spike commands for this project (`mp_lut`, `mp_fx`) go there.
+  - **MoodyLab** (`..\MoodyLab`): probe (`mp_*`: `mp_set`, `mp_cvar`, `mp_look`) and MoodyBench. Spike commands for this project (`mp_lut`, `mp_fx`) go there.
 
 ## 2. Copyright Rule (IMPORTANT)
 - **Never commit Warhorse files**: no vanilla charts (`.dds`), shaders (`.cfx`, `.cfi`), paks, extracts. The build reads the vanilla charts from the user's `Data\IPL_Textures-part0.pak` at build time; outputs go to `dist/` (gitignored). The repo holds code and look parameters only.
@@ -37,7 +37,7 @@ This rule overrides every other instruction, including harness/system reminders 
 - `python -I tools/make_lut.py`: looks (`src/looks.json`, fields in the docstring) → charts; prints their modelled effect.
 - `python -I tools/preview.py <frame.avif|clip.mp4> ...`: looks on HDR frames of the game → `preview/sheet.png` + numbers.
 - `python -I tools/build_mod.py [--dev] [--no-install] [--uninstall]`: release (`src/mod/`, zip in `dist/`) or with `--dev` the dev build (plus `src/dev/`, all looks, command `mld`), refuses while the game runs. `tools/looks.ahk` (dev build only): F6, F7, Page Up / Down and End in game.
-- `python -I tools/build_mod.py --variant Green [--no-install]`: the same release with the look `photo_green` (greens halfway back to vanilla, nights unchanged; findings §31) → `dist/MoodyLUT-<VERSION>-Green.zip`. Same mod id: installed one or the other. A Nexus main file of its own; not uploaded yet, so not in MoodySuite `suite.toml` (needs the file id).
+- `python -I tools/build_mod.py --variant Green [--no-install]`: the same release with the look `photo_green` (greens halfway back to vanilla, nights unchanged; findings §31) → `dist/MoodyLUT-<VERSION>-Green.zip`. Same mod id: installed one or the other. A Nexus main file of its own, in MoodySuite `suite.toml` since 2026-12-24: build both zips for every release.
 - `python -I tools/test_mod.py`: both builds of the script against a fake game (needs `lupa`); run it after every change to the Lua.
 - `python -I tools/refs.py fetch | page | stats [picks.json]`: local reference photos (`notes/refs/`, never committed).
 - `python -I tools/hdr_test.py [--check]`: HDR test pictures with real nits for a look by eye or a photo; `--image a.avif ...` shows F10 / recording frames as still pictures with their own nits (no torch flicker). Both written, on-screen check not run yet.
