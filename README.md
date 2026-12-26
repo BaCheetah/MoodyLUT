@@ -89,20 +89,29 @@ Works with mods that change rain, clouds, sky or weather, and with regular `Mods
 
 1. For the deep nights switch on HDR in Windows and in the game's settings. On SDR nothing needs to be set.
 2. **Extract the zip into your game folder**, the one that contains `Bin`, `Data` and `Mods`. Everything lands in `Mods\moodylut`.
-3. **Open `Mods\mod_order.txt` in Notepad** (create it if it does not exist), add this line and save:
+3. **Only if you have a file `mod_order.txt` in the folder `Mods`:** open it in Notepad, add this line and save. **No such file? Skip this step and do not create one,** or the game stops loading your other mods.
    ```
    moodylut
    ```
 4. **Start the game and load a save.** 
 
 > [!TIP]
-> Not sure it runs? Open the console with `~` and type `ml`.
+> Not sure it runs? Open the console with `~` and type `ml`. **Other mods gone since you installed this one?** An older version of this page told you to create `mod_order.txt`. The game then loads only the mods listed in it. If you have the file only because of that, delete it.
 
 <details>
 <summary><b>Uninstall and update</b></summary>
 
-- **Uninstall:** Delete the folder `Mods\moodylut` and remove its line from `Mods\mod_order.txt`. Nothing is written into your settings. Your saves keep one number, the shadow step you picked, which the game ignores without the mod. So you can add or remove it at any time.
-- **Updating or switching files:** extract the new zip over the old one, the line in `mod_order.txt` stays.
+- **Uninstall:** Delete the folder `Mods\moodylut` and, if you have a `mod_order.txt`, its line in there (nothing left in the file? Delete it). Nothing is written into your settings. Your saves keep one number, the shadow step you picked, which the game ignores without the mod. So you can add or remove it at any time.
+- **Updating or switching files:** extract the new zip over the old one, nothing else to do.
+
+</details>
+
+<details>
+<summary><b>Let an AI assistant do it</b></summary>
+
+Download the zip, then give an assistant that can work with files on your PC this sentence. The [guide](AGENT_INSTALL.md) covers MoodyRain, MoodyClouds, MoodyWeather and MoodyLUT: it uses only the zips from Nexus, touches only the mods' own files and backs up what it edits.
+
+> Install MoodyLUT for Kingdom Come: Deliverance II from the zip in my Downloads folder, following https://github.com/BaCheetah/MoodyLUT/blob/main/AGENT_INSTALL.md
 
 </details>
 

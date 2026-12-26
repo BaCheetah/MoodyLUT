@@ -439,3 +439,21 @@ to about 1.4 as a feature (console, AutoHotkey for keys), the value kept in the 
   each stop (noon, morning, rain, dusk). The night was not visited this time, its greens are unchanged by the model. Before: `photo_v4`. `photo_sdr` stays.
 - Steps 25 and 75 seen as a sheet only (`green_steps.jpg`). Open: the look in game, a forest at noon, and whether the step at dusk is smooth. Looks for the dev build:
   `python -I tools/build_mod.py --dev --looks notes/green_2026-12-24/looks.json`, then `mld photo_green50`.
+
+## 32. Steam Workshop, and what `mod_order.txt` really does ✅ read and seen in logs / ❓ Workshop part not tested (2026-12-26, player question on Nexus)
+Sources: Warhorse modding wiki KM-A-56 (installing), KM-A-58 / KM-A-85 (publishing), the Deep Silver modding page, names inside
+`SteamWorkshopUploader.dll`, 1060 old `kcd.log` files. Upload folders and test plan: [WORKSHOP.md](WORKSHOP.md).
+- **`mod_order.txt` is a list of what may load.** With the file the game loads only the ids in it, in that order, **Workshop mods too** (wiki). Without it
+  everything loads: Workshop first, then `Mods\` by name. Logs agree: 26 starts without the file (`mod_order.txt not found`) opened the paks of
+  every mod found, starts with it enabled only the listed ones (e.g. 49 found, 47 on; 28 found, 0 on in one start; what the file held then is not known).
+- **So our install step was wrong for some players:** "create it if it does not exist, add this line". Whoever has other mods and no such file switches
+  all of them off by creating it with one line. Right: add the line only if the file is there, otherwise do nothing. The step is in the pages,
+  READMEs and zip texts of MoodyLUT and MoodyWeather (online), MoodyLight, and in `AGENT_INSTALL.md` of four repos. **Corrected in all texts on 2026-12-26**
+  (not online yet); the zips on Nexus (MoodyLUT 1.2.0, MoodyWeather 1.2.0) keep the old README.txt until the next release. `luamod.install` (building from
+  source) still creates the file.
+- MoodyLUT fits the Workshop: only `mod.manifest` + `Data\moodylut.pak`. Rain, Clouds and Light do not (file in `Engine\`, line in `pak.cfg`).
+- Uploader (in the Mod Tools, `Tools\SteamWorkshopUploader\`): mod id only `a-z` and `_`, name, text and folder are required, cover at most 1 MB, tags from a
+  fixed list. A new item is hidden until its owner changes that in Steam. No call for visibility, change notes or the long text in the program:
+  so the text may come back cut when an item is updated (❓ T6).
+- The wiki asks for uncompressed zips as paks; ours are deflated and load fine from `Mods\` (all releases).
+- ❓ Two copies with the same mod id (Nexus folder and Workshop): not known which one wins (T5).

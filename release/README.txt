@@ -17,13 +17,16 @@ INSTALL
      needs to be set.
   2. Extract the zip into your game folder, the one that contains Bin, Data and Mods.
      Everything lands in Mods\moodylut.
-  3. Open Mods\mod_order.txt in Notepad (create it if it does not exist), add this line and
-     save:
+  3. Only if you have a file mod_order.txt in the folder Mods: open it in Notepad, add this
+     line and save. No such file? Skip this step and do not create one, or the game stops
+     loading your other mods.
 
          moodylut
 
   4. Start the game and load a save.
-  Not sure it runs? Open the console with ~ and type ml.
+  Not sure it runs? Open the console with ~ and type ml. Other mods gone since you installed
+  this one? An older version of this page told you to create mod_order.txt. The game then
+  loads only the mods listed in it. If you have the file only because of that, delete it.
 
 TWO FILES
 ---------
@@ -46,14 +49,14 @@ GOOD TO KNOW
 
 UNINSTALL
 ---------
-  Delete the folder Mods\moodylut and remove its line from Mods\mod_order.txt. Nothing is
-  written into your settings. Your saves keep one number, the shadow step you picked, which
-  the game ignores without the mod. So you can add or remove it at any time.
+  Delete the folder Mods\moodylut and, if you have a mod_order.txt, its line in there
+  (nothing left in the file? Delete it). Nothing is written into your settings. Your saves
+  keep one number, the shadow step you picked, which the game ignores without the mod. So
+  you can add or remove it at any time.
 
 UPDATE
 ------
-  - Updating or switching files: extract the new zip over the old one, the line in
-    mod_order.txt stays.
+  - Updating or switching files: extract the new zip over the old one, nothing else to do.
 
 CONSOLE (optional, open it with ~)
 ----------------------------------
