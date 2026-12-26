@@ -61,6 +61,7 @@ A small Lua module (`moodylut.lua`, mod id `moodylut`), game-hour driven, fades 
 - Backs off on quests, cutscenes, dream / special profiles, photo mode; `ml_off` = exact vanilla.
 
 ### Phase 4 — MoodyTone shader (L4, optional, separate decision)
+**Since 2026-12-26 MoodyLight 0.3 patches this file** (metering pass only), and only one pak can own it: a step here would have to go into that pak.
 `HDRPostProcess.cfx` patch, engine pak, same pipeline as MoodyClouds (patch JSON with SHA-256 pin, ShaderCacheGen, dev `.cfi` tuning, tuner). Ideas, each a single `#define` that can be 0:
 - **Purkinje / night vision**: when eye adaptation says "dark" (adapted luminance, like MoodyRain's `dayW`), shift dark tones to blue and reduce colour — automatic in caves, at night, in unlit interiors; no Lua, no time-of-day guessing.
 - **Hue-preserving highlights**: the per-channel Hable curve turns bright fire, sunsets and skin highlights yellow-white; apply the curve to luminance / max-channel and keep hue.
