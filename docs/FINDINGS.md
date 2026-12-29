@@ -440,7 +440,7 @@ to about 1.4 as a feature (console, AutoHotkey for keys), the value kept in the 
 - Steps 25 and 75 seen as a sheet only (`green_steps.jpg`). Open: the look in game, a forest at noon, and whether the step at dusk is smooth. Looks for the dev build:
   `python -I tools/build_mod.py --dev --looks notes/green_2026-12-24/looks.json`, then `mld photo_green50`.
 
-## 32. Steam Workshop, and what `mod_order.txt` really does ✅ read and seen in logs / ❓ Workshop part not tested (2026-12-26, player question on Nexus)
+## 32. Steam Workshop, and what `mod_order.txt` really does ✅ read and seen in logs / ✅ Workshop loading tested up to the main menu (2026-12-26, player question on Nexus)
 Sources: Warhorse modding wiki KM-A-56 (installing), KM-A-58 / KM-A-85 (publishing), the Deep Silver modding page, names inside
 `SteamWorkshopUploader.dll`, 1060 old `kcd.log` files. Upload folders and test plan: [WORKSHOP.md](WORKSHOP.md).
 - **`mod_order.txt` is a list of what may load.** With the file the game loads only the ids in it, in that order, **Workshop mods too** (wiki). Without it
@@ -449,11 +449,30 @@ Sources: Warhorse modding wiki KM-A-56 (installing), KM-A-58 / KM-A-85 (publishi
 - **So our install step was wrong for some players:** "create it if it does not exist, add this line". Whoever has other mods and no such file switches
   all of them off by creating it with one line. Right: add the line only if the file is there, otherwise do nothing. The step is in the pages,
   READMEs and zip texts of MoodyLUT and MoodyWeather (online), MoodyLight, and in `AGENT_INSTALL.md` of four repos. **Corrected in all texts on 2026-12-26**
-  (not online yet); the zips on Nexus (MoodyLUT 1.2.0, MoodyWeather 1.2.0) keep the old README.txt until the next release. `luamod.install` (building from
-  source) still creates the file.
+  (GitHub and the four Nexus pages); the zips on Nexus (MoodyLUT 1.2.0, MoodyWeather 1.2.0) keep the old README.txt until the next release. `luamod.install` (building from
+  source) created it too until 2026-12-28; now it leaves a missing file alone and warns when the Workshop holds a copy of the same mod id.
 - MoodyLUT fits the Workshop: only `mod.manifest` + `Data\moodylut.pak`. Rain, Clouds and Light do not (file in `Engine\`, line in `pak.cfg`).
 - Uploader (in the Mod Tools, `Tools\SteamWorkshopUploader\`): mod id only `a-z` and `_`, name, text and folder are required, cover at most 1 MB, tags from a
   fixed list. A new item is hidden until its owner changes that in Steam. No call for visibility, change notes or the long text in the program:
-  so the text may come back cut when an item is updated (❓ T6).
+  so the text comes back cut to 255 characters when an item is updated (read through the Steam client, MoodySuite `docs/STEAM_API.md`).
 - The wiki asks for uncompressed zips as paks; ours are deflated and load fine from `Mods\` (all releases).
-- ❓ Two copies with the same mod id (Nexus folder and Workshop): not known which one wins (T5).
+- **Tested with the first hidden upload** (item 3863956144, 2026-12-26 23:14-23:20, game 1.5.6, five starts to the main menu, the Green build in `Mods\moodylut` as a marker, main on
+  the Workshop; logs in MoodyBot `notes/workshop_2026-12-26/`): Steam delivers the release files byte for byte.
+
+  | `Mods\moodylut` | `mod_order.txt` | loaded |
+  |---|---|---|
+  | there | with the line | Workshop only |
+  | gone | with the line | Workshop |
+  | gone | without the line | **nothing** |
+  | gone | no file | Workshop |
+  | there | no file | both paks, **the one in `Mods\` wins**, the script runs once |
+
+  **For our own work: while MoodyLUT is subscribed, the Workshop copy wins over every build in `Mods\moodylut`** (the line is in our `mod_order.txt`). Unsubscribe before testing a build.
+  So an old Nexus copy can hide a newer Workshop version: the page says to delete the folder first. Two copies do no harm otherwise.
+  In a save with the Workshop version `ml` says on (user, 23:25).
+
+## 33. Frame time: no measurable difference ✅ measured (2026-12-28 03:31-03:49, 1.2.0 main file, HDR, player question on Nexus)
+- Four launches in turns, with and without the mod (folder and line in `mod_order.txt` gone; `kcd.log` checked each time), RTX 5070 Ti, 2560 × 1440, 13 h, clear sky, 11 windows of 4 s per place:
+  dark attic 10.407 / 10.362 ms with, 10.382 / 10.368 without: **+0.01 ms**; empty country road 12.014 / 12.007 with, 11.932 / 12.018 without: **+0.04 ms**. Two launches of the same kind differ by up to 0.09 ms.
+- As expected: the game reads its colour charts anyway, the mod only swaps them and sets three values of the curve.
+- Not measured: SDR, the Green file (same script, other charts).
