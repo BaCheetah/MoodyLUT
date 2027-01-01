@@ -42,28 +42,17 @@
 [size=4][b]The colours on SDR too[/b][/size]
 [size=3][color=#D4D4D8]No HDR display? [b]You still get the calm colours,[/b] at the game's own brightness. The greens are tuned for SDR, because the deep leaf shadows that carry them on HDR are missing there.[/color][/size]
 
-[size=3][color=#D4D4D8][b]7 more pictures in real HDR.[/b] The gallery of this page only has versions without HDR.[/color][/size]
-[spoiler][center][img]https://raw.githubusercontent.com/BaCheetah/MoodyLUT/main/docs/img/lut_cave.jpg[/img]
-[size=2][color=#A9ACB6][i]A cave by torchlight.[/i][/color][/size]
+[line]
+[size=5][b][color=#F0A24E]THE FULL LIST[/color][/b][/size]
 
-[img]https://raw.githubusercontent.com/BaCheetah/MoodyLUT/main/docs/img/lut_ovens.jpg[/img]
-[size=2][color=#A9ACB6][i]Ovens at night, with Nighthawk.[/i][/color][/size]
-
-[img]https://raw.githubusercontent.com/BaCheetah/MoodyLUT/main/docs/img/lut_street.jpg[/img]
-[size=2][color=#A9ACB6][i]A street in Kutná Hora.[/i][/color][/size]
-
-[img]https://raw.githubusercontent.com/BaCheetah/MoodyLUT/main/docs/img/lut_hill.jpg[/img]
-[size=2][color=#A9ACB6][i]The view from Kutná Hora.[/i][/color][/size]
-
-[img]https://raw.githubusercontent.com/BaCheetah/MoodyLUT/main/docs/img/lut_courtyard.jpg[/img]
-[size=2][color=#A9ACB6][i]A courtyard in Kutná Hora.[/i][/color][/size]
-
-[img]https://raw.githubusercontent.com/BaCheetah/MoodyLUT/main/docs/img/lut_camp.jpg[/img]
-[size=2][color=#A9ACB6][i]A camp in the morning haze.[/i][/color][/size]
-
-[img]https://raw.githubusercontent.com/BaCheetah/MoodyLUT/main/docs/img/lut_chandelier.jpg[/img]
-[size=2][color=#A9ACB6][i]A chandelier and a little daylight.[/i][/color][/size][/center][/spoiler]
-
+[size=3][b][color=#F0A24E]How it works[/color][/b][/size]
+[list]
+[*][size=3][color=#D4D4D8]It swaps the game's own weather colour charts and sets three values of its HDR tone curve.[/color][/size]
+[*][size=3][color=#D4D4D8]On SDR it puts one chart made for SDR over them: the same colours without the HDR repair, the game's own black.[/color][/size]
+[*][size=3][color=#D4D4D8]The look stays on through weather changes and fast travel.[/color][/size]
+[*][size=3][color=#D4D4D8]No extra render pass (frame time not benchmarked), no [font=Courier New]-devmode[/font], no helper mods, no graphics settings touched.[/color][/size]
+[*][size=3][color=#D4D4D8]If HDR is on in the game but off in Windows, the mod cannot tell. Switch on both.[/color][/size]
+[/list]
 [line]
 [size=5][b][color=#FFC24B]BEFORE YOU DOWNLOAD[/color][/b][/size]
 
@@ -91,14 +80,15 @@
 [size=3][color=#D4D4D8]Not sure it runs? Open the console with [font=Courier New]~[/font] and type [font=Courier New]ml[/font]. [b]Other mods gone since you installed this one?[/b] An older version of this page told you to create [font=Courier New]mod_order.txt[/font]. The game then loads only the mods listed in it. If you have the file only because of that, delete it.[/color][/size]
 
 [size=3][b]Uninstall and update[/b][/size]
-[spoiler][list]
+[list]
 [*][size=3][color=#D4D4D8][b]Uninstall:[/b] Delete the folder [font=Courier New]Mods\moodylut[/font] and, if you have a [font=Courier New]mod_order.txt[/font], its line in there (nothing left in the file? Delete it). Nothing is written into your settings. Your saves keep one number, the shadow step you picked, which the game ignores without the mod. So you can add or remove it at any time.[/color][/size]
 [*][size=3][color=#D4D4D8][b]Updating or switching files:[/b] extract the new zip over the old one, nothing else to do.[/color][/size]
-[/list][/spoiler]
-[size=3][b]Let an AI assistant do it[/b][/size]
-[spoiler][size=3][color=#D4D4D8]Download the zip, then give an assistant that can work with files on your PC this sentence. The guide covers MoodyRain, MoodyClouds, MoodyWeather, MoodyLUT and MoodyLight: it uses only the zips from Nexus, touches only the mods' own files and backs up what it edits.[/color][/size]
+[/list]
 
-[size=3][b][i]Install MoodyLUT for Kingdom Come: Deliverance II from the zip in my Downloads folder, following https://github.com/BaCheetah/MoodyLUT/blob/main/AGENT_INSTALL.md[/i][/b][/size][/spoiler]
+[size=3][b]Let an AI assistant do it[/b][/size]
+[size=3][color=#D4D4D8]Download the zip, then give an assistant that can work with files on your PC this sentence. The guide covers MoodyRain, MoodyClouds, MoodyWeather, MoodyLUT and MoodyLight: it uses only the zips from Nexus, touches only the mods' own files and backs up what it edits.[/color][/size]
+
+[size=3][b][i]Install MoodyLUT for Kingdom Come: Deliverance II from the zip in my Downloads folder, following https://github.com/BaCheetah/MoodyLUT/blob/main/AGENT_INSTALL.md[/i][/b][/size]
 [line]
 [size=5][b][color=#F0A24E]CONSOLE[/color][/b][/size]
 
@@ -112,16 +102,30 @@
 [/list]
 [size=3][color=#D4D4D8]The shadow step is kept in your save (HDR only; on SDR it waits for HDR). [font=Courier New]ml_off[/font] / [font=Courier New]ml_on[/font] last until you quit the game. The mod logs to [font=Courier New]kcd.log[/font] with the tag [font=Courier New][MoodyLUT][/font].[/color][/size]
 [line]
-[size=5][b][color=#F0A24E]THE FULL LIST[/color][/b][/size]
+[size=5][b][color=#F0A24E]7 MORE PICTURES IN REAL HDR[/color][/b][/size]
 
-[spoiler][size=3][b][color=#F0A24E]How it works[/color][/b][/size]
-[list]
-[*][size=3][color=#D4D4D8]It swaps the game's own weather colour charts and sets three values of its HDR tone curve.[/color][/size]
-[*][size=3][color=#D4D4D8]On SDR it puts one chart made for SDR over them: the same colours without the HDR repair, the game's own black.[/color][/size]
-[*][size=3][color=#D4D4D8]The look stays on through weather changes and fast travel.[/color][/size]
-[*][size=3][color=#D4D4D8]No extra render pass (frame time not benchmarked), no [font=Courier New]-devmode[/font], no helper mods, no graphics settings touched.[/color][/size]
-[*][size=3][color=#D4D4D8]If HDR is on in the game but off in Windows, the mod cannot tell. Switch on both.[/color][/size]
-[/list][/spoiler]
+[size=3][color=#D4D4D8]The gallery of this page only has versions without HDR.[/color][/size]
+
+[center][img]https://raw.githubusercontent.com/BaCheetah/MoodyLUT/main/docs/img/lut_cave.jpg[/img]
+[size=2][color=#A9ACB6][i]A cave by torchlight.[/i][/color][/size]
+
+[img]https://raw.githubusercontent.com/BaCheetah/MoodyLUT/main/docs/img/lut_ovens.jpg[/img]
+[size=2][color=#A9ACB6][i]Ovens at night, with Nighthawk.[/i][/color][/size]
+
+[img]https://raw.githubusercontent.com/BaCheetah/MoodyLUT/main/docs/img/lut_street.jpg[/img]
+[size=2][color=#A9ACB6][i]A street in Kutná Hora.[/i][/color][/size]
+
+[img]https://raw.githubusercontent.com/BaCheetah/MoodyLUT/main/docs/img/lut_hill.jpg[/img]
+[size=2][color=#A9ACB6][i]The view from Kutná Hora.[/i][/color][/size]
+
+[img]https://raw.githubusercontent.com/BaCheetah/MoodyLUT/main/docs/img/lut_courtyard.jpg[/img]
+[size=2][color=#A9ACB6][i]A courtyard in Kutná Hora.[/i][/color][/size]
+
+[img]https://raw.githubusercontent.com/BaCheetah/MoodyLUT/main/docs/img/lut_camp.jpg[/img]
+[size=2][color=#A9ACB6][i]A camp in the morning haze.[/i][/color][/size]
+
+[img]https://raw.githubusercontent.com/BaCheetah/MoodyLUT/main/docs/img/lut_chandelier.jpg[/img]
+[size=2][color=#A9ACB6][i]A chandelier and a little daylight.[/i][/color][/size][/center]
 [line]
 [size=5][b][color=#F0A24E]THE MOODY FAMILY[/color][/b][/size]
 
